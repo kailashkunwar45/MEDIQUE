@@ -164,6 +164,47 @@ const initSocket = async (server) => {
         console.log(`Socket ${socket.id} (${user.name}) joined global user room user_${user._id}`);
       }
     });
+
+    // ── WebRTC Video Calling Signaling ──
+    socket.on("initiateVideoCall", async (data) => {
+      const caller = await getUserFromToken(data?.token);
+      if (!caller || !data?.targetUserId) return;
+      io.to(`user_${data.targetUserId}`).emit("incomingVideoCall", {
+        appointmentId: data.appointmentId,
+        callerId: caller._id,
+        callerName: caller.name,
+        callerRole: caller.role,
+        offer: data.offer,
+      });
+      console.log(`Video call initiated by ${caller.name} to user_${data.targetUserId}`);
+    });
+
+    socket.on("acceptVideoCall", async (data) => {
+      const responder = await getUserFromToken(data?.token);
+      if (!responder || !data?.targetUserId) return;
+      io.to(`user_${data.targetUserId}`).emit("videoCallAccepted", {
+        appointmentId: data.appointmentId,
+        responderId: responder._id,
+        responderName: responder.name,
+        answer: data.answer,
+      });
+      console.log(`Video call accepted by ${responder.name} for user_${data.targetUserId}`);
+    });
+
+    socket.on("iceCandidate", async (data) => {
+      if (!data?.targetUserId || !data?.candidate) return;
+      io.to(`user_${data.targetUserId}`).emit("videoCallIceCandidate", {
+        candidate: data.candidate,
+      });
+    });
+
+    socket.on("endVideoCall", async (data) => {
+      if (!data?.targetUserId) return;
+      io.to(`user_${data.targetUserId}`).emit("videoCallEnded", {
+        appointmentId: data.appointmentId,
+      });
+      console.log(`Video call ended between users`);
+    });
   });
   return io;
 };

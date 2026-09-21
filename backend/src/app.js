@@ -15,6 +15,7 @@ const chat = require("./routes/chat.routes");
 const user = require("./routes/user.routes");
 const hospitalAdmin = require("./routes/hospitalAdmin.routes");
 const superAdmin = require("./routes/superAdmin.routes");
+const prescription = require("./routes/prescription.routes");
 const app = express();
 const limiter = express_rate_limit({
   windowMs: 60 * 1e3,
@@ -44,6 +45,7 @@ app.use("/api/chat", chat);
 app.use("/api/users", user);
 app.use("/api/hospital-admin", hospitalAdmin);
 app.use("/api/super-admin", superAdmin);
+app.use("/api/prescriptions", prescription);
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", message: "MediQueue API is running" });
 });
