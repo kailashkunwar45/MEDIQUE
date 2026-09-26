@@ -58,7 +58,7 @@ export function useSuperAdminDashboard() {
         authFetch("/api/super-admin/hospitals/approved"),
         authFetch("/api/super-admin/doctors/pending"),
         authFetch("/api/super-admin/doctors/approved"),
-        authFetch("/api/superadmin/doctors/fees/pending"),
+        authFetch("/api/super-admin/doctors/fees/pending"),
       ]);
       setStats(statsData);
       setPendingHospitals(pHospitals || []);
@@ -166,7 +166,7 @@ export function useSuperAdminDashboard() {
     setError("");
     setInfo("");
     try {
-      await authFetch("/api/superadmin/doctors/fees/decision", {
+      await authFetch("/api/super-admin/doctors/fees/approve", {
         method: "POST",
         body: JSON.stringify({ doctorId, status, reason }),
       });

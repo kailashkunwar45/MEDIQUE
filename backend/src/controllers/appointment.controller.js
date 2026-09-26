@@ -94,7 +94,7 @@ const cancelAppointment = async (req, res) => {
     appointment.cancellationReason = typeof reason === "string" ? reason : void 0;
     if (appointment.paymentStatus === "paid") {
       appointment.forfeited = true;
-    }
+    }  
     await appointment.save();
     res.json({ message: "Appointment cancelled", appointment });
   } catch (error) {

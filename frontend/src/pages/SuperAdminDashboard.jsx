@@ -1,7 +1,7 @@
 import { Navbar } from "@/components/Navbar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
+
 import { useSuperAdminDashboard } from "@/hooks/useSuperAdminDashboard";
 
 // modular super admin components
@@ -41,13 +41,7 @@ export default function SuperAdminDashboard() {
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            className="border-slate-200 text-rose-500 hover:bg-rose-50 rounded-xl font-bold text-xs uppercase"
-            onClick={admin.logout}
-          >
-            <LogOut className="w-4 h-4 mr-2" /> Sign Out
-          </Button>
+
         </div>
 
         {/* alerts */}

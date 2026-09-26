@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 export default function Home() {
     return (<main className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden font-sans">
-      {/* Background Wallpaper - The user requested it to look like a mobile phone wallpaper */}
       <div className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat scale-105" style={{ backgroundImage: 'url("/wallpaper.png")' }}/>
       
       {/* Premium Overlay - Deep Navy Gradient */}

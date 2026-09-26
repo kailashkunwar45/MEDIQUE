@@ -59,15 +59,19 @@ export function Navbar({ session }) {
             </Link>
           )}
 
-          <Link to="/profile">
-            <Button className="rounded-[14px] px-8 py-6 font-black bg-[#1E3A8A] text-white hover:bg-[#2563EB] shadow-xl transition-all scale-95 hover:scale-100 gold-glow-hover">
-              <User className="w-4 h-4 mr-2"/> Profile
-            </Button>
-          </Link>
+          {session?.role !== "doctor" && session?.role !== "patient" && (
+            <Link to="/profile">
+              <Button className="rounded-[14px] px-8 py-6 font-black bg-[#1E3A8A] text-white hover:bg-[#2563EB] shadow-xl transition-all scale-95 hover:scale-100 gold-glow-hover">
+                <User className="w-4 h-4 mr-2"/> Profile
+              </Button>
+            </Link>
+          )}
 
-          <Button variant="ghost" className="rounded-[14px] px-6 py-6 font-bold text-rose-500 hover:bg-rose-50 transition-all ml-2" onClick={logout}>
-            <LogOut className="w-4 h-4 mr-2"/> Log Out
-          </Button>
+          {session?.role !== "doctor" && session?.role !== "patient" && (
+            <Button variant="ghost" className="rounded-[14px] px-6 py-6 font-bold text-rose-500 hover:bg-rose-50 transition-all ml-2" onClick={logout}>
+              <LogOut className="w-4 h-4 mr-2"/> Log Out
+            </Button>
+          )}
         </div>
       </div>
     </nav>);
