@@ -121,14 +121,16 @@ export function usePatientDashboard() {
     try {
       const [hospData, docData] = await Promise.all([
         authFetch("/api/hospitals"),
-        authFetch("/api/doctors"),
+        authFetch("/api/users/doctors"),
       ]);
-      setHospitals(hospData?.hospitals || []);
-      setDoctors(docData?.doctors || []);
-      if (hospData?.hospitals?.length) setSelectedHospitalId(hospData.hospitals[0]._id);
-      if (docData?.doctors?.length) setSelectedDoctorId(docData.doctors[0]._id);
-    } catch {
-      setError("Could not load booking options");
+      const hospitalList = Array.isArray(hospData) ? hospData : hospData?.hospitals || [];
+      const doctorList = Array.isArray(docData) ? docData : docData?.doctors || [];
+      setHospitals(hospitalList);
+      setDoctors(doctorList);
+      if (hospitalList.length) setSelectedHospitalId(hospitalList[0]._id);
+      if (doctorList.length) setSelectedDoctorId(doctorList[0]._id);
+    } catch (e) {
+      setError(e?.message || "Could not load booking options");
     }
   };
 
