@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, Printer } from "lucide-react";
+import { formatDoctorName } from "@/lib/utils";
 
 // tab showing all medical prescriptions issued to the patient
 export default function PatientPrescriptionsTab({ prescriptions, setViewingPrescription }) {
@@ -29,8 +31,14 @@ export default function PatientPrescriptionsTab({ prescriptions, setViewingPresc
                   Rx #{rx._id.slice(-6).toUpperCase()}
                 </h3>
                 <p className="text-xs text-slate-400 font-semibold">
-                  Prescribed by Dr. {rx.doctorId?.name || "Specialist"} ·{" "}
-                  {new Date(rx.createdAt).toLocaleDateString()}
+                  Prescribed by{" "}
+                  <Link
+                    to={`/doctors?id=${rx.doctorId?._id || rx.doctorId}`}
+                    className="text-[#1E3A8A] hover:underline font-bold"
+                  >
+                    {formatDoctorName(rx.doctorId?.name)}
+                  </Link>{" "}
+                  · {new Date(rx.createdAt).toLocaleDateString()}
                 </p>
               </div>
             </div>

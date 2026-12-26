@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, User, Stethoscope, MessageSquare, Star } from "lucide-react";
 import { Link } from "react-router-dom";
+import { formatDoctorName } from "@/lib/utils";
 function CaseFileContent() {
     const searchParams = useSearchParams();
     const id = searchParams.get("id");
@@ -73,7 +74,7 @@ function CaseFileContent() {
                  </CardTitle>
               </CardHeader>
               <CardContent>
-                 <p className="text-xl font-black text-slate-900">Dr. {appointment.doctorId.name}</p>
+                 <p className="text-xl font-black text-slate-900">{formatDoctorName(appointment.doctorId.name)}</p>
                  <p className="text-sm font-bold text-primary mt-1">{appointment.doctorId.specialization}</p>
               </CardContent>
            </Card>

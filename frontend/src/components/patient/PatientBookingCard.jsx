@@ -1,9 +1,11 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sparkles, CalendarDays } from "lucide-react";
-import { getNepalToday } from "@/lib/utils";
+import { Sparkles, CalendarDays, Search } from "lucide-react";
+import { getNepalToday, formatDoctorName } from "@/lib/utils";
 
 // booking form card on the left side of the patient dashboard
 export default function PatientBookingCard({
@@ -25,6 +27,59 @@ export default function PatientBookingCard({
   loading,
   session,
 }) {
+  const [hospitalSearch, setHospitalSearch] = useState("");
+  const [doctorSearch, setDoctorSearch] = useState("");
+
+  const hospitalQuery = hospitalSearch.trim().toLowerCase();
+  const displayedHospitals = hospitalQuery
+    ? hospitals.filter(
+        (h) =>
+          (h.name || "").toLowerCase().includes(hospitalQuery) ||
+          (h.address || "").toLowerCase().includes(hospitalQuery)
+      )
+    : hospitals;
+
+  const doctorQuery = doctorSearch.trim().toLowerCase();
+  const displayedDoctors = doctorQuery
+    ? filteredDoctors.filter(
+        (d) =>
+          (d.name || "").toLowerCase().includes(doctorQuery) ||
+          (d.specialization || "").toLowerCase().includes(doctorQuery)
+      )
+    : filteredDoctors;
+
+  const handleHospitalSearchChange = (e) => {
+    const val = e.target.value;
+    setHospitalSearch(val);
+    const q = val.trim().toLowerCase();
+    const matches = q
+      ? hospitals.filter(
+          (h) =>
+            (h.name || "").toLowerCase().includes(q) ||
+            (h.address || "").toLowerCase().includes(q)
+        )
+      : hospitals;
+    if (!matches.some((h) => h._id === selectedHospitalId)) {
+      setSelectedHospitalId(matches[0]?._id || "");
+    }
+  };
+
+  const handleDoctorSearchChange = (e) => {
+    const val = e.target.value;
+    setDoctorSearch(val);
+    const q = val.trim().toLowerCase();
+    const matches = q
+      ? filteredDoctors.filter(
+          (d) =>
+            (d.name || "").toLowerCase().includes(q) ||
+            (d.specialization || "").toLowerCase().includes(q)
+        )
+      : filteredDoctors;
+    if (!matches.some((d) => d._id === selectedDoctorId)) {
+      setSelectedDoctorId(matches[0]?._id || "");
+    }
+  };
+
   return (
     <Card className="rounded-[24px] border border-slate-200 shadow-[0_10px_30px_rgba(15,23,42,0.06)] bg-white overflow-hidden">
       <CardHeader className="bg-slate-50 border-b border-slate-100 p-6 sm:p-8">
@@ -47,18 +102,32 @@ export default function PatientBookingCard({
         {/* hospital select */}
         <div className="space-y-2">
           <Label className="text-xs font-black uppercase tracking-wider text-slate-500">
-            Medical Facility
+            Medical Facility ({displayedHospitals.length})
           </Label>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              placeholder="Search hospital name or address..."
+              value={hospitalSearch}
+              onChange={handleHospitalSearchChange}
+              className="h-10 pl-9 rounded-xl bg-white border-slate-200 font-semibold text-xs text-[#0F172A]"
+            />
+          </div>
           <select
             value={selectedHospitalId}
             onChange={(e) => setSelectedHospitalId(e.target.value)}
             className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-[#0F172A] outline-none"
           >
-            {hospitals.map((h) => (
-              <option key={h._id} value={h._id}>
-                {h.name}
-              </option>
-            ))}
+            {displayedHospitals.length === 0 ? (
+              <option value="">No matching medical facilities</option>
+            ) : (
+              displayedHospitals.map((h) => (
+                <option key={h._id} value={h._id}>
+                  {h.name}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
@@ -83,19 +152,43 @@ export default function PatientBookingCard({
 
         {/* doctor select */}
         <div className="space-y-2">
-          <Label className="text-xs font-black uppercase tracking-wider text-slate-500">
-            Clinical Specialist
-          </Label>
+          <div className="flex items-center justify-between">
+            <Label className="text-xs font-black uppercase tracking-wider text-slate-500">
+              Clinical Specialist ({displayedDoctors.length})
+            </Label>
+            {selectedDoctorId && (
+              <Link
+                to={`/doctors?id=${selectedDoctorId}`}
+                className="text-[10px] font-black uppercase tracking-wider text-[#1E3A8A] hover:underline"
+              >
+                View Profile
+              </Link>
+            )}
+          </div>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              placeholder="Search doctor name or specialty..."
+              value={doctorSearch}
+              onChange={handleDoctorSearchChange}
+              className="h-10 pl-9 rounded-xl bg-white border-slate-200 font-semibold text-xs text-[#0F172A]"
+            />
+          </div>
           <select
             value={selectedDoctorId}
             onChange={(e) => setSelectedDoctorId(e.target.value)}
             className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-[#0F172A] outline-none"
           >
-            {filteredDoctors.map((d) => (
-              <option key={d._id} value={d._id}>
-                Dr. {d.name} ({d.specialization || "Doctor"}) · ${d.appointmentFee || 0}
-              </option>
-            ))}
+            {displayedDoctors.length === 0 ? (
+              <option value="">No matching clinical specialists</option>
+            ) : (
+              displayedDoctors.map((d) => (
+                <option key={d._id} value={d._id}>
+                  {formatDoctorName(d.name)} ({d.specialization || "Doctor"}) · Rs. {d.appointmentFee || 0}
+                </option>
+              ))
+            )}
           </select>
         </div>
 

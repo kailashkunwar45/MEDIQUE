@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatDoctorName } from "@/lib/utils";
 function getSession() {
     const raw = typeof window !== "undefined" ? localStorage.getItem("mediqueue_session") : null;
     if (!raw)
@@ -142,7 +143,7 @@ export default function HospitalsPage() {
                         </span>)}
                     </div>
                     <CardTitle className="text-base mt-2 group-hover:text-primary transition-colors">
-                      <Link to={`/doctors?id=${d._id}`}>Dr. {d.name}</Link>
+                      <Link to={`/doctors?id=${d._id}`}>{formatDoctorName(d.name)}</Link>
                     </CardTitle>
                     <CardDescription className="text-xs">
                       {d.hospitalId?.name || "Independent"}

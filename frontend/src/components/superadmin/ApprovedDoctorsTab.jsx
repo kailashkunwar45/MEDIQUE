@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { formatDoctorName } from "@/lib/utils";
 
 // tab showing all approved specialists with suspension and removal controls
 export default function ApprovedDoctorsTab({ approvedDoctors, handleBanDoctor, handleRemoveDoctor }) {
@@ -25,7 +26,7 @@ export default function ApprovedDoctorsTab({ approvedDoctors, handleBanDoctor, h
               </div>
               <div>
                 <div className="flex items-center gap-3">
-                  <h3 className="text-lg font-black text-[#0F172A] uppercase">Dr. {doc.name}</h3>
+                  <h3 className="text-lg font-black text-[#0F172A] uppercase">{formatDoctorName(doc.name)}</h3>
                   <Badge className="bg-emerald-50 text-emerald-600 border-emerald-200 font-black text-[9px] uppercase">
                     Verified
                   </Badge>
@@ -36,7 +37,7 @@ export default function ApprovedDoctorsTab({ approvedDoctors, handleBanDoctor, h
                   )}
                 </div>
                 <p className="text-xs text-[#1E3A8A] font-bold uppercase mt-0.5">
-                  {doc.specialization || "Doctor"} · Fee: ${doc.appointmentFee || 0}
+                  {doc.specialization || "Doctor"} · Fee: Rs. {doc.appointmentFee || 0}
                 </p>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">
                   Email: {doc.email}

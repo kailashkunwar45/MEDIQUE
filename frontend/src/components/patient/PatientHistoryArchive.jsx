@@ -1,7 +1,9 @@
+import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { History, Printer, Trash2 } from "lucide-react";
 import { StatusBadge, PaymentBadge } from "./PatientStatusBadges";
+import { formatDoctorName } from "@/lib/utils";
 
 // component displaying completed/declined/cancelled past appointments
 export default function PatientHistoryArchive({
@@ -68,24 +70,47 @@ export default function PatientHistoryArchive({
                   </div>
 
                   <div>
-                    <h3 className="text-base font-black text-[#0F172A] uppercase">
-                      Dr. {a.doctorId?.name || "Specialist"}
-                    </h3>
+                    <Link
+                      to={`/doctors?id=${a.doctorId?._id || a.doctorId}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-base font-black text-[#0F172A] uppercase hover:text-[#1E3A8A] hover:underline transition-colors"
+                    >
+                      {formatDoctorName(a.doctorId?.name)}
+                    </Link>
                     <p className="text-xs text-slate-400 font-semibold">
                       {new Date(a.date).toLocaleDateString()} · {a.hospitalId?.name || "Hospital"}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={a.status} />
-                  <PaymentBadge status={a.paymentStatus} method={a.paymentMethod} />
+                  <PaymentBadge status={a.paymentStatus} method={a.paymentMethod} amount={a.appointmentFee || a.doctorId?.appointmentFee} />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl text-xs font-bold text-rose-500 border-rose-200 hover:bg-rose-50"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteHistory([a._id]);
+                    }}
+                  >
+                    <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
+                  </Button>
                 </div>
               </div>
 
               {/* expanded notes / details */}
               {isExpanded && (
                 <div className="mt-4 pt-4 border-t border-slate-100 space-y-4 animate-in fade-in duration-200">
+                  {a.status === "cancelled" && a.cancellationReason && (
+                    <div className="p-4 rounded-xl bg-rose-50 border border-rose-100 text-xs">
+                      <span className="font-black uppercase text-rose-600 block mb-1">
+                        Cancellation Reason:
+                      </span>
+                      <p className="text-rose-500 leading-relaxed">{a.cancellationReason}</p>
+                    </div>
+                  )}
                   {a.doctorNotes && (
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                       <span className="font-black uppercase text-[#1E3A8A] block mb-1">

@@ -70,10 +70,29 @@ const bookAppointment = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+const autoCancelExpiredAppointments = async () => {
+  const todayStart = getNepalStartOfDay();
+  if (!todayStart) return;
+  await Appointment.updateMany(
+    {
+      status: { $in: [AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED] },
+      date: { $lt: todayStart }
+    },
+    {
+      $set: {
+        status: AppointmentStatus.CANCELLED,
+        cancelledAt: new Date(),
+        cancellationReason: "Automatically cancelled after appointment date passed."
+      }
+    }
+  );
+};
+
 const getPatientAppointments = async (req, res) => {
   try {
+    await autoCancelExpiredAppointments();
     const patientId = req.user?._id;
-    const appointments = await Appointment.find({ patientId, patientDeleted: { $ne: true } }).populate("doctorId", "name email phone").populate("hospitalId", "name address contactEmail contactPhone").sort({ date: -1 });
+    const appointments = await Appointment.find({ patientId, patientDeleted: { $ne: true } }).populate("doctorId", "name email phone specialization appointmentFee").populate("hospitalId", "name address contactEmail contactPhone").sort({ date: -1 });
     res.json(appointments);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -129,6 +148,7 @@ const acceptAppointment = async (req, res) => {
 };
 const getDoctorAppointments = async (req, res) => {
   try {
+    await autoCancelExpiredAppointments();
     const doctorId = req.user?._id;
     const appointments = await Appointment.find({ doctorId, doctorDeleted: { $ne: true } }).populate("patientId", "name email phone").populate("hospitalId", "name address contactEmail contactPhone").sort({ date: -1 });
     res.json(appointments);

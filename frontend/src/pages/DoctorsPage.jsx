@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import BookingModal from "@/components/BookingModal";
+import { formatDoctorName } from "@/lib/utils";
 function Stars({ value }) {
     return (<span className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (<span key={s} className={s <= Math.round(value) ? "text-amber-400" : "text-muted-foreground/30"}>
@@ -119,13 +120,13 @@ function DoctorProfileContent() {
               {initials}
             </div>
             <div className="text-center sm:text-left flex-1">
-              <h1 className="text-3xl font-bold tracking-tight">{doctor.name}</h1>
+              <h1 className="text-3xl font-bold tracking-tight">{formatDoctorName(doctor.name)}</h1>
                {doctor.specialization && (<div className="mt-1 inline-flex items-center gap-2">
                    <div className="bg-primary/10 text-primary text-sm font-semibold px-3 py-0.5 rounded-full border border-primary/20">
                      {doctor.specialization}
                    </div>
                    {doctor.appointmentFee && (<div className="bg-emerald-500/10 text-emerald-600 text-sm font-semibold px-3 py-0.5 rounded-full border border-emerald-500/20">
-                       Fee: ${doctor.appointmentFee}
+                       Fee: Rs. {doctor.appointmentFee}
                      </div>)}
                  </div>)}
               {doctor.hospitalId && (<p className="text-muted-foreground mt-2 text-sm">

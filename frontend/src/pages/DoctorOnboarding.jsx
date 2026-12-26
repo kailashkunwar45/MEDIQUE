@@ -164,7 +164,7 @@ export default function DoctorOnboardingPage() {
                 </div>
                 <div className="flex justify-between border-b border-muted pb-1">
                   <span className="text-muted-foreground">Appointment Fee</span>
-                  <span className="font-bold text-primary">${formData.appointmentFee}</span>
+                  <span className="font-bold text-primary">Rs. {formData.appointmentFee}</span>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground text-center italic">

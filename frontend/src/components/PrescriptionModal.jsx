@@ -341,7 +341,7 @@ export default function PrescriptionModal({ appointment, onClose, onSaved }) {
                       <option value="1-1-1 (After Food)">1-1-1 (After Food)</option>
                       <option value="1-0-0 (Before Breakfast)">1-0-0 (Before Breakfast)</option>
                       <option value="0-0-1 (Bedtime)">0-0-1 (Bedtime)</option>
-                      <option value="SOS / As Needed">SOS / As Needed</option>
+                      <option value="SOS / As Needed">SOS / As Needed/Emergency</option>
                     </select>
                   </div>
                   <div className="sm:col-span-2">

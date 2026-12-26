@@ -83,14 +83,18 @@ export default function HistoryArchiveTab({ dash }) {
                 </div>
               </div>
 
-              {/* status badges */}
-              <div className="flex items-center gap-4">
-                {a.status === "declined" && (
-                  <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest text-rose-500 border-rose-100 bg-rose-50 px-3 py-1">
-                    Declined
-                  </Badge>
-                )}
+              {/* status badges and inline delete */}
+              <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={a.status} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-[12px] font-black uppercase text-[9px] tracking-widest text-rose-500 border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                  onClick={(e) => { e.stopPropagation(); deleteHistory([a._id]); }}
+                  disabled={loading}
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
+                </Button>
               </div>
             </div>
 
@@ -173,6 +177,18 @@ export default function HistoryArchiveTab({ dash }) {
                     >
                       <Trash2 className="w-4 h-4 mr-2" /> Delete Record
                     </Button>
+                  </div>
+                )}
+
+                {/* cancellation reason if cancelled */}
+                {a.status === "cancelled" && a.cancellationReason && (
+                  <div className="pt-8 border-t border-slate-100">
+                    <Label className="text-[10px] font-black uppercase text-rose-500 tracking-[0.2em] mb-4 block">
+                      Cancellation Reason
+                    </Label>
+                    <div className="p-8 rounded-[24px] bg-rose-50/50 border border-rose-100 text-sm text-rose-500 italic leading-loose shadow-inner">
+                      "{a.cancellationReason}"
+                    </div>
                   </div>
                 )}
 

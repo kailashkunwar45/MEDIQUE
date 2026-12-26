@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { formatDoctorName } from "@/lib/utils";
 
 // card showing the list of doctors affiliated with this hospital
 export default function HospitalDoctorsCard({ doctors }) {
@@ -33,11 +34,11 @@ export default function HospitalDoctorsCard({ doctors }) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm group-hover:text-primary transition-colors">
-                      <Link to={`/doctors?id=${d._id}`}>{d.name}</Link>
+                      <Link to={`/doctors?id=${d._id}`}>{formatDoctorName(d.name)}</Link>
                     </div>
                     {d.specialization && (
                       <div className="text-xs text-muted-foreground">
-                        {d.specialization} {d.appointmentFee ? `· Fee: $${d.appointmentFee}` : ""}
+                        {d.specialization} {d.appointmentFee ? `· Fee: Rs. ${d.appointmentFee}` : ""}
                       </div>
                     )}
                     <div className="text-xs text-muted-foreground">{d.email}</div>

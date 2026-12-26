@@ -11,13 +11,19 @@ export default function StatusBadge({ status }) {
     declined: "bg-slate-50 text-slate-400 border-slate-200",
   };
 
+  const labelMap = {
+    completed: "Completed Appointment",
+    cancelled: "Cancelled Appointment",
+    declined: "Declined Appointment",
+  };
+
   return (
     <Badge
       className={`text-[9px] font-black px-3 py-1 rounded-full border uppercase tracking-widest ${
         map[status] || "bg-slate-50 text-slate-500"
       } shadow-sm`}
     >
-      {status}
+      {labelMap[status] || status}
     </Badge>
   );
 }

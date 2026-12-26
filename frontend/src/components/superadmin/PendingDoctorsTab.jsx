@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle, Stethoscope, FileText } from "lucide-react";
+import { formatDoctorName } from "@/lib/utils";
 
 // tab to review and approve/reject pending doctor accounts and inspect credentials
 export default function PendingDoctorsTab({
@@ -30,7 +31,7 @@ export default function PendingDoctorsTab({
                 {doc.name?.[0]?.toUpperCase()}
               </div>
               <div>
-                <h3 className="text-lg font-black text-[#0F172A] uppercase">Dr. {doc.name}</h3>
+                <h3 className="text-lg font-black text-[#0F172A] uppercase">{formatDoctorName(doc.name)}</h3>
                 <p className="text-xs text-[#1E3A8A] font-bold uppercase">{doc.specialization || "General"}</p>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">
                   Email: {doc.email} · Phone: {doc.phone || "N/A"}
@@ -70,7 +71,7 @@ export default function PendingDoctorsTab({
       {viewingDoctor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[28px] max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-black uppercase">Credentials: Dr. {viewingDoctor.name}</h3>
+            <h3 className="text-lg font-black uppercase">Credentials: {formatDoctorName(viewingDoctor.name)}</h3>
             <div className="max-h-96 overflow-auto border border-slate-200 rounded-2xl p-2 bg-slate-50 flex items-center justify-center">
               <img src={viewingDoctor.certificateUrl} alt="Doctor Certificate" className="max-w-full h-auto rounded-xl" />
             </div>

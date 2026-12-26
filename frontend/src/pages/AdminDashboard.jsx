@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Users, UserCheck, Building2, ShieldCheck, Clock } from "lucide-react";
+import { formatDoctorName } from "@/lib/utils";
 export default function HospitalAdminDashboard() {
     const [session, setSession] = useState(null);
     const [doctors, setDoctors] = useState([]);
@@ -203,7 +204,7 @@ export default function HospitalAdminDashboard() {
                                    <td className="p-8">
                                       <div className="flex items-center gap-3">
                                          <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse"/>
-                                         <span className="font-black text-slate-600 text-[11px] uppercase tracking-tight">Dr. {p.doctorName}</span>
+                                         <span className="font-black text-slate-600 text-[11px] uppercase tracking-tight">{formatDoctorName(p.doctorName)}</span>
                                       </div>
                                    </td>
                                    <td className="p-8">
@@ -238,7 +239,7 @@ export default function HospitalAdminDashboard() {
                                       <p className="font-black text-[#0F172A] text-3xl tracking-tighter uppercase">{u.patientId.name}</p>
                                       <div className="flex items-center gap-3">
                                          <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 font-black text-[9px] uppercase tracking-widest py-1.5 px-4 rounded-full">Authorized Encounter</Badge>
-                                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Specialist: Dr. {u.doctorId.name}</span>
+                                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Specialist: {formatDoctorName(u.doctorId.name)}</span>
                                       </div>
                                    </div>
                                 </div>
@@ -259,7 +260,7 @@ export default function HospitalAdminDashboard() {
                                 {d.name[0]}
                              </div>
                              <div className="flex-1 space-y-1">
-                                <p className="font-black text-[#0F172A] text-xl tracking-tighter uppercase">Dr. {d.name}</p>
+                                <p className="font-black text-[#0F172A] text-xl tracking-tighter uppercase">{formatDoctorName(d.name)}</p>
                                 <p className="text-[10px] text-slate-400 font-black tracking-[0.2em] uppercase">{d.specialization}</p>
                                 <div className="flex items-center gap-2 mt-3">
                                    <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"/>

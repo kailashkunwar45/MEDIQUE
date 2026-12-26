@@ -125,7 +125,7 @@ export default function BookingModal({ preHospitalId, preHospitalName, preDoctor
               {doctors.map(d => (<button key={d._id} onClick={() => { setSelectedDoctorId(d._id); setSelectedDoctorName(d.name); setStep("confirm"); }} className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-sm font-medium ${selectedDoctorId === d._id ? "border-primary bg-primary/10 text-primary" : "border-muted bg-muted/10 hover:border-primary/30"}`}>
                   {d.name}
                   {d.specialization && <span className="text-xs text-muted-foreground ml-2">· {d.specialization}</span>}
-                  {d.appointmentFee && <span className="text-xs text-emerald-600 font-bold ml-2">(${d.appointmentFee})</span>}
+                  {d.appointmentFee && <span className="text-xs text-emerald-600 font-bold ml-2">(Rs. {d.appointmentFee})</span>}
                 </button>))}
             </div>)}
           <Button variant="outline" className="w-full rounded-xl text-xs" onClick={onClose}>Cancel</Button>
@@ -141,7 +141,7 @@ export default function BookingModal({ preHospitalId, preHospitalName, preDoctor
             {selectedSpec && <div><span className="text-muted-foreground text-xs">Specialization: </span><strong>{selectedSpec}</strong></div>}
             <div><span className="text-muted-foreground text-xs">Doctor: </span><strong>{selectedDoctorName || preDoctorName}</strong></div>
             {doctors.find(d => d._id === selectedDoctorId)?.appointmentFee && (<div className="pt-1 text-[#1E3A8A] font-black uppercase text-[10px] tracking-widest">
-                 Consultation Fee: ${doctors.find(d => d._id === selectedDoctorId)?.appointmentFee}
+                 Consultation Fee: Rs. {doctors.find(d => d._id === selectedDoctorId)?.appointmentFee}
                </div>)}
           </div>
 

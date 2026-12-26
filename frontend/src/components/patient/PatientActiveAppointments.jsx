@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Activity, Bell, FileText, MessageSquare, QrCode, Clock } from "lucide-react";
 import { StatusBadge, PaymentBadge } from "./PatientStatusBadges";
+import { formatDoctorName } from "@/lib/utils";
 
 // component displaying all active/confirmed appointments for patient
 export default function PatientActiveAppointments({
@@ -40,19 +41,22 @@ export default function PatientActiveAppointments({
           >
             {/* top header with doctor and status badges */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#1E3A8A] flex items-center justify-center font-black text-xl border border-indigo-100">
-                  {a.doctorId?.name?.[0]?.toUpperCase() || "D"}
+              <Link
+                to={`/doctors?id=${a.doctorId?._id || a.doctorId}`}
+                className="flex items-center gap-4 group"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#1E3A8A] flex items-center justify-center font-black text-xl border border-indigo-100 group-hover:bg-indigo-100 transition-colors">
+                  {formatDoctorName(a.doctorId?.name).replace(/^Dr\.?\s+/i, "")[0]?.toUpperCase() || "D"}
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-[#0F172A] uppercase">
-                    Dr. {a.doctorId?.name || "Specialist"}
+                  <h3 className="text-lg font-black text-[#0F172A] uppercase group-hover:text-[#1E3A8A] group-hover:underline transition-colors">
+                    {formatDoctorName(a.doctorId?.name)}
                   </h3>
                   <p className="text-xs text-[#1E3A8A] font-bold uppercase">
                     {a.doctorId?.specialization || "Doctor"} · {a.hospitalId?.name || "Facility"}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={a.status} />

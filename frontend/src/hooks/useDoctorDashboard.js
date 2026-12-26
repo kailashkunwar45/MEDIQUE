@@ -251,7 +251,7 @@ export function useDoctorDashboard() {
 
       const statusLabel = data.status === "approved" ? "APPROVED" : "DECLINED";
       const reasonText = data.reason ? ` Reason: "${data.reason}"` : "";
-      setInfo(`Fee request ${statusLabel}. New Fee: $${data.newFee}.${reasonText}`);
+      setInfo(`Fee request ${statusLabel}. New Fee: Rs. ${data.newFee}.${reasonText}`);
     });
 
     return () => {

@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckCircle2, XCircle, Clock } from "lucide-react";
+import { formatDoctorName } from "@/lib/utils";
 
 // tab to review and approve/reject doctor fee adjustment requests
 export default function FeeRequestsTab({
@@ -30,13 +31,13 @@ export default function FeeRequestsTab({
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black text-xl">
-                ${doc.pendingFeeUpdate?.newFee}
+                Rs. {doc.pendingFeeUpdate?.newFee}
               </div>
               <div>
-                <h3 className="text-lg font-black text-[#0F172A] uppercase">Dr. {doc.name}</h3>
+                <h3 className="text-lg font-black text-[#0F172A] uppercase">{formatDoctorName(doc.name)}</h3>
                 <p className="text-xs text-slate-500 font-bold uppercase mt-0.5">
-                  Current Fee: ${doc.appointmentFee || 0} → Requested:{" "}
-                  <span className="text-emerald-600 font-black">${doc.pendingFeeUpdate?.newFee}</span>
+                  Current Fee: Rs. {doc.appointmentFee || 0} → Requested:{" "}
+                  <span className="text-emerald-600 font-black">Rs. {doc.pendingFeeUpdate?.newFee}</span>
                 </p>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">
                   Specialization: {doc.specialization || "Doctor"} · Email: {doc.email}

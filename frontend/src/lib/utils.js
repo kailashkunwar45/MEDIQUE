@@ -13,3 +13,9 @@ export function getNepalToday() {
     const day = String(nepal.getUTCDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
 }
+
+export function formatDoctorName(name, fallback = "Specialist") {
+    const trimmed = (name || "").trim();
+    if (!trimmed) return `Dr. ${fallback}`;
+    return /^dr\.?\s+/i.test(trimmed) ? trimmed : `Dr. ${trimmed}`;
+}

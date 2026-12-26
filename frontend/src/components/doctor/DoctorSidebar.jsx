@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { User, LogOut, Activity, Zap, ShieldCheck } from "lucide-react";
+import { formatDoctorName } from "@/lib/utils";
 
 // sidebar showing doctor profile, clinical stats, fee update request, and 24h capacity
 export default function DoctorSidebar({ dash }) {
@@ -24,7 +25,7 @@ export default function DoctorSidebar({ dash }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-black text-[#0F172A] tracking-tight truncate uppercase">
-              Dr. {session?.name || "Specialist"}
+              {formatDoctorName(session?.name)}
             </h2>
             <div className="mt-1">
               <span className="bg-indigo-50 text-[#1E3A8A] border border-indigo-100 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block truncate max-w-full">
@@ -96,13 +97,13 @@ export default function DoctorSidebar({ dash }) {
             <div className="p-5 rounded-[20px] bg-[#1E3A8A]/5 border border-[#1E3A8A]/10">
               <div className="flex justify-between items-center mb-4">
                 <span className="text-[10px] font-black text-[#1E3A8A] uppercase">Current Fee</span>
-                <span className="text-xl font-black text-[#0F172A]">${session?.appointmentFee || 0}</span>
+                <span className="text-xl font-black text-[#0F172A]">Rs. {session?.appointmentFee || 0}</span>
               </div>
 
               {session?.pendingFeeUpdate?.status === "pending" ? (
                 <div className="space-y-2">
                   <Badge className="w-full justify-center bg-amber-50 text-amber-600 border-amber-100 py-2 rounded-xl text-[8px] font-black uppercase tracking-widest">
-                    Update Pending: ${session.pendingFeeUpdate.newFee}
+                    Update Pending: Rs. {session.pendingFeeUpdate.newFee}
                   </Badge>
                   <p className="text-[8px] text-slate-400 font-bold uppercase text-center italic">
                     Awaiting Super Admin Auth
