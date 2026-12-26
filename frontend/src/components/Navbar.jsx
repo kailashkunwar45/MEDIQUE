@@ -67,7 +67,7 @@ export function Navbar({ session }) {
             </Link>
           )}
 
-          {session?.role !== "doctor" && session?.role !== "patient" && (
+          {session && session?.role !== "doctor" && (
             <Button variant="ghost" className="rounded-[14px] px-6 py-6 font-bold text-rose-500 hover:bg-rose-50 transition-all ml-2" onClick={logout}>
               <LogOut className="w-4 h-4 mr-2"/> Log Out
             </Button>

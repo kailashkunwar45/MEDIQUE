@@ -110,7 +110,7 @@ const getDoctorProfile = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(doctorId)) {
       return res.status(400).json({ message: "Invalid doctor id" });
     }
-    const doctor = await User.findOne({ _id: doctorId, role: UserRole.DOCTOR }).select("-password").populate("hospitalId", "name address contactPhone contactEmail").lean();
+    const doctor = await User.findOne({ _id: doctorId, role: UserRole.DOCTOR }).select("-password").populate("hospitalId", "name address contactPhone contactEmail").populate("hospitalIds", "name address contactPhone contactEmail").lean();
     if (!doctor) return res.status(404).json({ message: "Doctor not found" });
     const totalBookings = await Appointment.countDocuments({ doctorId });
     const ratingStats = await Review.aggregate([

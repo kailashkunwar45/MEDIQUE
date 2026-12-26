@@ -6,18 +6,26 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis
 export default function SuperAdminMetrics({ stats }) {
   if (!stats) return null;
 
+  const totalHospitals = stats.totalHospitals ?? stats.hospitals ?? 0;
+  const totalDoctors = stats.totalDoctors ?? stats.doctors ?? 0;
+  const totalPatients = stats.totalPatients ?? stats.patients ?? 0;
+  const totalAppointments = stats.totalAppointments ?? stats.appointments?.total ?? 0;
+  const mix = stats.appointments?.mix || {};
+
   // chart data
   const statusPieData = [
-    { name: "Pending Encounters", value: stats.pendingEncounters || 0, color: "#F59E0B" },
-    { name: "Confirmed Encounters", value: stats.confirmedEncounters || 0, color: "#10B981" },
-    { name: "Completed Encounters", value: stats.completedEncounters || 0, color: "#3B82F6" },
-  ];
+    { name: "Pending Encounters", value: stats.pendingEncounters ?? mix.pending ?? 0, color: "#F59E0B" },
+    { name: "Confirmed Encounters", value: stats.confirmedEncounters ?? mix.confirmed ?? 0, color: "#10B981" },
+    { name: "Completed Encounters", value: stats.completedEncounters ?? mix.completed ?? 0, color: "#3B82F6" },
+    { name: "Cancelled Encounters", value: stats.cancelledEncounters ?? mix.cancelled ?? 0, color: "#EF4444" },
+    { name: "Declined Encounters", value: stats.declinedEncounters ?? mix.declined ?? 0, color: "#94A3B8" },
+  ].filter((item) => item.value > 0);
 
   const barData = [
-    { name: "Facilities", count: stats.totalHospitals || 0 },
-    { name: "Specialists", count: stats.totalDoctors || 0 },
-    { name: "Patients", count: stats.totalPatients || 0 },
-    { name: "Encounters", count: stats.totalAppointments || 0 },
+    { name: "Facilities", count: totalHospitals },
+    { name: "Specialists", count: totalDoctors },
+    { name: "Patients", count: totalPatients },
+    { name: "Encounters", count: totalAppointments },
   ];
 
   return (
@@ -28,7 +36,7 @@ export default function SuperAdminMetrics({ stats }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Medical Facilities</p>
-              <p className="text-3xl font-black text-[#0F172A] mt-2">{stats.totalHospitals || 0}</p>
+              <p className="text-3xl font-black text-[#0F172A] mt-2">{totalHospitals}</p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
               <Building className="text-[#1E3A8A] w-6 h-6" />
@@ -40,7 +48,7 @@ export default function SuperAdminMetrics({ stats }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Active Specialists</p>
-              <p className="text-3xl font-black text-[#0F172A] mt-2">{stats.totalDoctors || 0}</p>
+              <p className="text-3xl font-black text-[#0F172A] mt-2">{totalDoctors}</p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center">
               <Stethoscope className="text-indigo-600 w-6 h-6" />
@@ -52,7 +60,7 @@ export default function SuperAdminMetrics({ stats }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Patients</p>
-              <p className="text-3xl font-black text-[#0F172A] mt-2">{stats.totalPatients || 0}</p>
+              <p className="text-3xl font-black text-[#0F172A] mt-2">{totalPatients}</p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center">
               <ShieldCheck className="text-emerald-600 w-6 h-6" />
@@ -64,7 +72,7 @@ export default function SuperAdminMetrics({ stats }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Encounters</p>
-              <p className="text-3xl font-black text-[#0F172A] mt-2">{stats.totalAppointments || 0}</p>
+              <p className="text-3xl font-black text-[#0F172A] mt-2">{totalAppointments}</p>
             </div>
             <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center">
               <Zap className="text-amber-600 w-6 h-6" />

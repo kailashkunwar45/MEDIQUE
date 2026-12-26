@@ -1,15 +1,17 @@
 import React, { useRef } from 'react';
-import { 
-  X, 
-  Printer, 
-  Download, 
-  Building2, 
-  Stethoscope, 
-  Calendar, 
-  User, 
-  Activity, 
-  Pill, 
-  ClipboardList, 
+import { Link } from 'react-router-dom';
+import { formatDoctorName } from '@/lib/utils';
+import {
+  X,
+  Printer,
+  Download,
+  Building2,
+  Stethoscope,
+  Calendar,
+  User,
+  Activity,
+  Pill,
+  ClipboardList,
   ShieldCheck,
   CheckCircle2
 } from 'lucide-react';
@@ -34,7 +36,7 @@ export default function PrescriptionViewModal({ prescription, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto print:p-0 print:bg-white print:static">
       <div className="relative w-full max-w-3xl bg-white text-slate-900 rounded-[32px] shadow-2xl overflow-hidden my-8 border border-slate-200 print:border-none print:shadow-none print:my-0 print:rounded-none">
-        
+
         {/* Modal Controls (Hidden in Print) */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50 print:hidden">
           <div className="flex items-center space-x-2">
@@ -61,7 +63,7 @@ export default function PrescriptionViewModal({ prescription, onClose }) {
 
         {/* Printable Prescription Body */}
         <div ref={printRef} className="p-8 sm:p-10 space-y-6 text-slate-800 font-sans">
-          
+
           {/* Header Section */}
           <div className="flex items-start justify-between border-b-2 border-blue-600 pb-6">
             <div className="space-y-1">
@@ -78,7 +80,19 @@ export default function PrescriptionViewModal({ prescription, onClose }) {
 
             <div className="text-right space-y-1">
               <div className="text-lg font-black text-slate-900">
-                {doctor?.name ? `Dr. ${doctor.name}` : 'Doctor Signature'}
+                {doctor?._id ? (
+                  <Link
+                    to={`/doctors?id=${doctor._id}`}
+                    onClick={onClose}
+                    className="hover:text-blue-700 hover:underline print:no-underline"
+                  >
+                    {formatDoctorName(doctor?.name)}
+                  </Link>
+                ) : doctor?.name ? (
+                  formatDoctorName(doctor.name)
+                ) : (
+                  'Doctor Signature'
+                )}
               </div>
               <p className="text-xs font-semibold text-blue-700">{doctor?.specialization || 'Consulting Physician'}</p>
               {doctor?.licenseNumber && (

@@ -25,7 +25,7 @@ const getHospitalById = async (req, res) => {
         { hospitalId },
         { hospitalIds: { $in: [new mongoose.Types.ObjectId(hospitalId)] } }
       ]
-    }).select("name email phone specialization bio hospitalIds").sort({ createdAt: -1 }).lean();
+    }).select("name email phone specialization bio hospitalIds appointmentFee").sort({ createdAt: -1 }).lean();
     const ratingStats = await Review.aggregate([
       { $match: { hospitalId: new mongoose.Types.ObjectId(hospitalId), targetType: "hospital" } },
       { $group: { _id: null, avg: { $avg: "$rating" }, count: { $sum: 1 } } }

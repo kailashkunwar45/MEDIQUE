@@ -29,9 +29,12 @@ export default function HospitalDoctorsCard({ doctors }) {
                   key={d._id}
                   className="flex items-center gap-3 rounded-xl border border-muted bg-muted/10 p-3 hover:border-primary/30 transition-colors group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center font-bold text-primary text-sm shrink-0">
+                  <Link
+                    to={`/doctors?id=${d._id}`}
+                    className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center font-bold text-primary text-sm shrink-0"
+                  >
                     {initials}
-                  </div>
+                  </Link>
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-sm group-hover:text-primary transition-colors">
                       <Link to={`/doctors?id=${d._id}`}>{formatDoctorName(d.name)}</Link>

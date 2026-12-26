@@ -1,7 +1,9 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageSquare, Send, ArrowLeft, Video, Trash2, ShieldCheck, User as UserIcon } from "lucide-react";
 import { format } from "date-fns";
+import { formatDoctorName } from "@/lib/utils";
 
 // main chat window displaying messages, video call button, and input field
 export default function ChatWindow({
@@ -52,23 +54,50 @@ export default function ChatWindow({
             <ArrowLeft className="w-5 h-5" />
           </Button>
 
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 font-black text-sm">
-            {activeConv.partner?.name?.[0]?.toUpperCase() || "U"}
-          </div>
+          {activeConv.partner?.role === "doctor" && activeConv.partner?._id ? (
+            <Link
+              to={`/doctors?id=${activeConv.partner._id}`}
+              className="flex items-center gap-4 group"
+              title="View public doctor profile"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 font-black text-sm group-hover:bg-indigo-100 transition-colors">
+                {formatDoctorName(activeConv.partner?.name).replace(/^Dr\.?\s+/i, "")[0]?.toUpperCase() || "D"}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-black text-[#0F172A] uppercase tracking-tight group-hover:text-[#1E3A8A] group-hover:underline">
+                    {formatDoctorName(activeConv.partner?.name)}
+                  </h2>
+                  <span className="bg-emerald-50 text-emerald-600 border border-emerald-200 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
+                  </span>
+                </div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  {activeConv.partner?.specialization || "Doctor"} · View Profile
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 font-black text-sm">
+                {activeConv.partner?.name?.[0]?.toUpperCase() || "U"}
+              </div>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-black text-[#0F172A] uppercase tracking-tight">
-                {activeConv.partner?.name}
-              </h2>
-              <span className="bg-emerald-50 text-emerald-600 border border-emerald-200 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
-              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-black text-[#0F172A] uppercase tracking-tight">
+                    {activeConv.partner?.name}
+                  </h2>
+                  <span className="bg-emerald-50 text-emerald-600 border border-emerald-200 text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
+                  </span>
+                </div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                  Patient
+                </p>
+              </div>
             </div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              {activeConv.partner?.role === "doctor" ? activeConv.partner?.specialization || "Doctor" : "Patient"}
-            </p>
-          </div>
+          )}
         </div>
 
         {/* call and clear history buttons */}
@@ -109,11 +138,10 @@ export default function ChatWindow({
           return (
             <div key={m._id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[75%] p-4 rounded-[20px] text-sm shadow-sm ${
-                  isMe
-                    ? "bg-[#1E3A8A] text-white rounded-tr-none shadow-blue-500/10"
-                    : "bg-white text-[#0F172A] rounded-tl-none border border-slate-200/80"
-                }`}
+                className={`max-w-[75%] p-4 rounded-[20px] text-sm shadow-sm ${isMe
+                  ? "bg-[#1E3A8A] text-white rounded-tr-none shadow-blue-500/10"
+                  : "bg-white text-[#0F172A] rounded-tl-none border border-slate-200/80"
+                  }`}
               >
                 {!isMe && (
                   <div className="text-[9px] font-black opacity-50 uppercase mb-1 tracking-widest">
@@ -122,9 +150,8 @@ export default function ChatWindow({
                 )}
                 <div className="font-medium leading-relaxed break-words">{m.text}</div>
                 <div
-                  className={`text-[8px] mt-2 font-bold opacity-40 uppercase tracking-tighter ${
-                    isMe ? "text-right text-white" : "text-slate-500"
-                  }`}
+                  className={`text-[8px] mt-2 font-bold opacity-40 uppercase tracking-tighter ${isMe ? "text-right text-white" : "text-slate-500"
+                    }`}
                 >
                   {format(new Date(m.createdAt), "HH:mm")}
                 </div>
