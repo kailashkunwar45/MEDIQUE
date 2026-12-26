@@ -1,6 +1,6 @@
 import { Card, CardTitle, CardContent } from "@/components/ui/card";
 import { Building, Stethoscope, ShieldCheck, Zap } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
 
 // metrics cards and analytics charts for super admin
 export default function SuperAdminMetrics({ stats }) {
@@ -22,10 +22,10 @@ export default function SuperAdminMetrics({ stats }) {
   ].filter((item) => item.value > 0);
 
   const barData = [
-    { name: "Facilities", count: totalHospitals },
-    { name: "Specialists", count: totalDoctors },
-    { name: "Patients", count: totalPatients },
-    { name: "Encounters", count: totalAppointments },
+    { name: "Facilities", count: totalHospitals, color: "#1E3A8A" },
+    { name: "Specialists", count: totalDoctors, color: "#4F46E5" },
+    { name: "Patients", count: totalPatients, color: "#10B981" },
+    { name: "Encounters", count: totalAppointments, color: "#F59E0B" },
   ];
 
   return (
@@ -87,14 +87,18 @@ export default function SuperAdminMetrics({ stats }) {
           <CardTitle className="text-xs font-black uppercase text-[#1E3A8A] tracking-widest mb-6">
             Global Activity Breakdown
           </CardTitle>
-          <div className="h-64">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barData}>
+              <BarChart data={barData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} tickLine={false} />
-                <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} />
+                <XAxis dataKey="name" stroke="#64748B" fontSize={11} tickLine={false} />
+                <YAxis stroke="#64748B" fontSize={11} tickLine={false} allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#1E3A8A" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="count" radius={[8, 8, 0, 0]} isAnimationActive={false}>
+                  {barData.map((entry, index) => (
+                    <Cell key={`bar-${index}`} fill={entry.color} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -104,17 +108,34 @@ export default function SuperAdminMetrics({ stats }) {
           <CardTitle className="text-xs font-black uppercase text-[#1E3A8A] tracking-widest mb-6">
             Encounter Distribution
           </CardTitle>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={statusPieData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={4} dataKey="value">
-                  {statusPieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="h-72 w-full">
+            {statusPieData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-xs font-bold uppercase tracking-widest text-slate-400">
+                No encounter data yet
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={statusPieData}
+                    cx="50%"
+                    cy="46%"
+                    innerRadius={52}
+                    outerRadius={84}
+                    paddingAngle={4}
+                    dataKey="value"
+                    isAnimationActive={false}
+                    label={({ value }) => value}
+                  >
+                    {statusPieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: "11px" }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </Card>
       </div>
