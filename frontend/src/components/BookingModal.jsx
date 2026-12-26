@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { authFetch } from "@/lib/authFetch";
+import { getNepalToday } from "@/lib/utils";
 const API = "";
 const ALL_SPECIALIZATIONS = [
     "Cardiology", "Dermatology", "ENT", "Gastroenterology",
@@ -29,7 +30,7 @@ export default function BookingModal({ preHospitalId, preHospitalName, preDoctor
     const [doctors, setDoctors] = useState([]);
     const [selectedDoctorId, setSelectedDoctorId] = useState(preDoctorId || "");
     const [selectedDoctorName, setSelectedDoctorName] = useState(preDoctorName || "");
-    const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+    const [date, setDate] = useState(() => getNepalToday());
     const [paymentMethod, setPaymentMethod] = useState("pay_later");
     const [loading, setLoading] = useState(false);
     const [info, setInfo] = useState("");
@@ -80,7 +81,7 @@ export default function BookingModal({ preHospitalId, preHospitalName, preDoctor
                 body: JSON.stringify({
                     hospitalId: preHospitalId,
                     doctorId: selectedDoctorId,
-                    date: new Date(date).toISOString(),
+                    date,
                     paymentMethod,
                 }),
             });
@@ -146,7 +147,7 @@ export default function BookingModal({ preHospitalId, preHospitalName, preDoctor
 
           <div className="space-y-1">
             <Label className="text-xs font-black uppercase text-muted-foreground tracking-widest">Appointment Date</Label>
-            <input type="date" value={date} min={new Date().toISOString().slice(0, 10)} onChange={e => setDate(e.target.value)} className="w-full rounded-xl bg-background border border-muted px-4 py-3 text-sm outline-none focus:border-primary [color-scheme:dark]"/>
+            <input type="date" value={date} min={getNepalToday()} onChange={e => setDate(e.target.value)} className="w-full rounded-xl bg-background border border-muted px-4 py-3 text-sm outline-none focus:border-primary [color-scheme:dark]"/>
           </div>
 
           <div className="space-y-1">

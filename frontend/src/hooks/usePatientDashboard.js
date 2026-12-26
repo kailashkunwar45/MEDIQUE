@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import { authFetch } from "@/lib/authFetch";
+import { getNepalToday } from "@/lib/utils";
 
 // helper to get session from local storage
 function getSession() {
@@ -22,7 +23,7 @@ export function usePatientDashboard() {
   const [selectedHospitalId, setSelectedHospitalId] = useState("");
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
   const [selectedSpecialization, setSelectedSpecialization] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => getNepalToday());
   const [paymentMethod, setPaymentMethod] = useState("pay_later");
   const [appointments, setAppointments] = useState([]);
   const [activeChatAppointmentId, setActiveChatAppointmentId] = useState(null);
@@ -43,6 +44,7 @@ export function usePatientDashboard() {
   const socketRef = useRef(null);
   const globalSocketRef = useRef(null);
   const activeChatRef = useRef(null);
+  const joinedQueuesRef = useRef([]);
 
   // specializations list
   const standardSpecializations = [
@@ -145,20 +147,68 @@ export function usePatientDashboard() {
 
       const socket = io();
       globalSocketRef.current = socket;
-      socket.emit("registerUser", { token: s.accessToken });
-      socket.on("messageNotification", (msg) => {
+
+      const handleConnect = () => {
+        socket.emit("registerUser", { token: s.accessToken });
+        joinedQueuesRef.current.forEach(({ hospitalId, doctorId }) => {
+          socket.emit("joinQueue", { hospitalId, doctorId });
+        });
+      };
+
+      const handleMessageNotification = (msg) => {
         if (activeChatRef.current !== msg.appointmentId) {
           setUnreadCounts((prev) => ({
             ...prev,
             [msg.appointmentId]: (prev[msg.appointmentId] || 0) + 1,
           }));
         }
-      });
+      };
+
+      const handleQueueUpdated = (payload) => {
+        if (payload?.hospitalId && payload?.doctorId) {
+          loadLiveQueueStatus(payload.hospitalId, payload.doctorId);
+        }
+      };
+
+      socket.on("connect", handleConnect);
+      socket.on("messageNotification", handleMessageNotification);
+      socket.on("queueUpdated", handleQueueUpdated);
+      if (socket.connected) {
+        handleConnect();
+      }
+
       return () => {
+        socket.off("connect", handleConnect);
+        socket.off("messageNotification", handleMessageNotification);
+        socket.off("queueUpdated", handleQueueUpdated);
         socket.disconnect();
+        globalSocketRef.current = null;
       };
     }
   }, []);
+
+  // join queue rooms for each confirmed appointment
+  useEffect(() => {
+    const uniqueQueues = new Map();
+    appointments.forEach((a) => {
+      const hospitalId = a.hospitalId?._id || a.hospitalId;
+      const doctorId = a.doctorId?._id || a.doctorId;
+      if (a.status === "confirmed" && hospitalId && doctorId) {
+        uniqueQueues.set(`${hospitalId}_${doctorId}`, {
+          hospitalId: String(hospitalId),
+          doctorId: String(doctorId),
+        });
+      }
+    });
+    joinedQueuesRef.current = Array.from(uniqueQueues.values());
+
+    const socket = globalSocketRef.current;
+    if (socket && socket.connected) {
+      joinedQueuesRef.current.forEach(({ hospitalId, doctorId }) => {
+        socket.emit("joinQueue", { hospitalId, doctorId });
+      });
+    }
+  }, [appointments, session?.accessToken]);
 
   // sync active chat ref
   useEffect(() => {
@@ -200,11 +250,14 @@ export function usePatientDashboard() {
   const cancelAppointment = async (appointmentId) => {
     if (!confirm("Are you sure you want to cancel this appointment?")) return;
     try {
-      await authFetch(`/api/appointments/${appointmentId}/cancel`, { method: "POST" });
+      await authFetch("/api/appointments/cancel", {
+        method: "POST",
+        body: JSON.stringify({ appointmentId }),
+      });
       setInfo("Appointment cancelled successfully.");
       loadMyAppointments();
     } catch (e) {
-      setError("Cancellation failed");
+      setError(e?.message || "Cancellation failed");
     }
   };
 

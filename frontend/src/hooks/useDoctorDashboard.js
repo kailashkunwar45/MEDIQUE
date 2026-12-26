@@ -49,6 +49,8 @@ export function useDoctorDashboard() {
   const [prescriptionModalAppt, setPrescriptionModalAppt] = useState(null);
   const [viewingPrescription, setViewingPrescription] = useState(null);
   const [announcingId, setAnnouncingId] = useState(null);
+  const [callingNextId, setCallingNextId] = useState(null);
+  const [queueStatusMap, setQueueStatusMap] = useState({});
 
   // socket references
   const socketRef = useRef(null);
@@ -96,6 +98,21 @@ export function useDoctorDashboard() {
     }
   };
 
+  // load live queue status for a hospital + current doctor
+  const loadLiveQueueStatus = async (hospitalId, doctorId = session?._id) => {
+    if (!hospitalId || !doctorId) return;
+    const key = `${hospitalId}_${doctorId}`;
+    try {
+      const res = await fetch(`/api/queues/status?hospitalId=${hospitalId}&doctorId=${doctorId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setQueueStatusMap((prev) => ({ ...prev, [key]: data }));
+      }
+    } catch (e) {
+      console.error("Failed to fetch live queue", e);
+    }
+  };
+
   // load all appointments for current doctor
   const loadAppointments = async () => {
     if (session?.isApprovedBySuperAdmin === false) return;
@@ -103,7 +120,20 @@ export function useDoctorDashboard() {
     setLoading(true);
     try {
       const data = await authFetch("/api/appointments/doctor");
-      setAppointments(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setAppointments(list);
+      const seen = new Set();
+      list.forEach((a) => {
+        const hospitalId = a.hospitalId?._id;
+        const doctorId = a.doctorId?._id || session?._id;
+        if (a.status === "confirmed" && hospitalId && doctorId) {
+          const key = `${hospitalId}_${doctorId}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            void loadLiveQueueStatus(hospitalId, doctorId);
+          }
+        }
+      });
     } catch (e) {
       setError(e?.message || "Failed to load appointments");
     } finally {
@@ -441,6 +471,44 @@ export function useDoctorDashboard() {
     }
   };
 
+  const handleCallNext = async (hospitalId, appointmentId) => {
+    setError("");
+    setInfo("");
+    setCallingNextId(appointmentId);
+    try {
+      const s = getSession();
+      const doctorId = s?._id || session?._id;
+      const queueRes = await fetch(`/api/queues/status?hospitalId=${hospitalId}&doctorId=${doctorId}`);
+      const qData = await queueRes.json().catch(() => ({}));
+      if (!queueRes.ok || !qData?._id) {
+        setError(qData?.message || "No queue found for today.");
+        return;
+      }
+
+      const callRes = await fetch("/api/queues/call-next", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${s?.accessToken}`,
+        },
+        body: JSON.stringify({ queueId: qData._id }),
+      });
+      const callData = await callRes.json().catch(() => ({}));
+      if (!callRes.ok) {
+        setError(callData?.message || "Failed to call next patient.");
+        return;
+      }
+
+      setInfo(`Now serving Token #${callData?.queue?.currentToken ?? qData.currentToken}.`);
+      await loadLiveQueueStatus(hospitalId, doctorId);
+      await loadAppointments();
+    } catch (err) {
+      setError(err?.message || "Failed to call next patient.");
+    } finally {
+      setCallingNextId(null);
+    }
+  };
+
   const handleAnnounceToken = async (hospitalId, appointmentId, tokenNumber) => {
     setAnnouncingId(appointmentId);
     try {
@@ -560,6 +628,8 @@ export function useDoctorDashboard() {
     viewingPrescription,
     setViewingPrescription,
     announcingId,
+    callingNextId,
+    queueStatusMap,
     chatEndRefs,
     logout,
     loadAppointments,
@@ -574,6 +644,7 @@ export function useDoctorDashboard() {
     requestFeeUpdate,
     respondToChatRequest,
     reconnectWithPatient,
+    handleCallNext,
     handleAnnounceToken,
     handleViewPrescription,
     toggleHistorySelection,

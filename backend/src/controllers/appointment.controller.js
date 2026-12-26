@@ -1,5 +1,6 @@
 const { Appointment, AppointmentStatus } = require("../models/appointment.model");
 const { Queue } = require("../models/queue.model");
+const { getNepalStartOfDay } = require("../utils/nepalDate");
 const mongoose = require("mongoose");
 const bookAppointment = async (req, res) => {
   try {
@@ -11,53 +12,57 @@ const bookAppointment = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(String(doctorId)) || !mongoose.Types.ObjectId.isValid(String(hospitalId))) {
       return res.status(400).json({ message: "doctorId and hospitalId must be valid ids" });
     }
-    const appointmentDate = new Date(date).setHours(0, 0, 0, 0);
+    const appointmentDate = getNepalStartOfDay(date);
+    if (!appointmentDate) {
+      return res.status(400).json({ message: "Invalid appointment date" });
+    }
     const existingPatientBooking = await Appointment.findOne({
       patientId,
       doctorId,
       date: {
-        $gte: new Date(appointmentDate),
-        $lt: new Date(new Date(appointmentDate).getTime() + 24 * 60 * 60 * 1e3)
+        $gte: appointmentDate,
+        $lt: new Date(appointmentDate.getTime() + 24 * 60 * 60 * 1e3)
       },
       status: { $ne: AppointmentStatus.CANCELLED }
     });
     if (existingPatientBooking) {
       return res.status(400).json({ message: "You cannot book the same doctor more than once within 24 hours." });
     }
-    let queue = await Queue.findOne({
-      doctorId,
-      hospitalId,
-      date: appointmentDate
-    });
-    if (!queue) {
-      queue = await Queue.create({
-        doctorId,
-        hospitalId,
-        date: appointmentDate,
-        currentToken: 0,
-        totalTokens: 0
-      });
-    }
     const bookingCount = await Appointment.countDocuments({
       doctorId,
       date: {
-        $gte: new Date(appointmentDate),
-        $lt: new Date(new Date(appointmentDate).getTime() + 24 * 60 * 60 * 1e3)
+        $gte: appointmentDate,
+        $lt: new Date(appointmentDate.getTime() + 24 * 60 * 60 * 1e3)
       },
       status: { $ne: AppointmentStatus.CANCELLED }
     });
     if (bookingCount >= 8) {
       return res.status(400).json({ message: "Doctor has reached maximum booking limit (8) for this day" });
     }
+    const queue = await Queue.findOneAndUpdate(
+      {
+        doctorId,
+        hospitalId,
+        date: appointmentDate
+      },
+      {
+        $inc: { totalTokens: 1 },
+        $setOnInsert: { currentToken: 0, isActive: true }
+      },
+      {
+        returnDocument: "after",
+        upsert: true
+      }
+    );
     const appointment = await Appointment.create({
       patientId,
       doctorId,
       hospitalId,
-      date,
+      date: new Date(appointmentDate),
       tokenNumber: queue.totalTokens,
       status: AppointmentStatus.PENDING,
       paymentMethod: paymentMethod === "online" ? "online" : "pay_later",
-      paymentStatus: paymentMethod === "online" ? "paid" : "unpaid",
+      paymentStatus: "unpaid",
       hospitalLocked: false
     });
     res.status(201).json({ appointment, queue });

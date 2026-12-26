@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, CalendarDays } from "lucide-react";
+import { getNepalToday } from "@/lib/utils";
 
 // booking form card on the left side of the patient dashboard
 export default function PatientBookingCard({
@@ -107,7 +108,7 @@ export default function PatientBookingCard({
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            min={new Date().toISOString().slice(0, 10)}
+            min={getNepalToday()}
             className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold text-xs"
           />
         </div>

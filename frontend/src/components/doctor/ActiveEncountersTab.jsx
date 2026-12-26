@@ -15,6 +15,9 @@ export default function ActiveEncountersTab({ dash }) {
     togglePaymentStatus,
     setPrescriptionModalAppt,
     announcingId,
+    callingNextId,
+    queueStatusMap,
+    handleCallNext,
     handleAnnounceToken,
     openChatIds,
     toggleChat,
@@ -50,6 +53,8 @@ export default function ActiveEncountersTab({ dash }) {
       {confirmed.map((a) => {
         const isChatOpen = openChatIds.includes(a._id);
         const isConcluding = expandedAppointmentId === a._id;
+        const queueKey = `${a.hospitalId?._id}_${a.doctorId?._id || session?._id}`;
+        const queueInfo = queueStatusMap?.[queueKey];
 
         return (
           <Card key={a._id} className="rounded-[32px] border-none shadow-[0_20px_50px_rgba(15,23,42,0.08)] overflow-hidden bg-white">
@@ -73,6 +78,10 @@ export default function ActiveEncountersTab({ dash }) {
                     <div className="flex justify-between items-center pb-3 border-b border-slate-100">
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sequence ID</span>
                       <span className="text-[11px] font-black text-[#0F172A] uppercase">#{a.tokenNumber || "AUTH-N/A"}</span>
+                    </div>
+                    <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Now Serving</span>
+                      <span className="text-[11px] font-black text-emerald-600 uppercase">#{queueInfo?.currentToken ?? "—"}</span>
                     </div>
                     <div className="flex justify-between items-center pb-3 border-b border-slate-100">
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Medical Hub</span>
@@ -102,6 +111,13 @@ export default function ActiveEncountersTab({ dash }) {
 
                 {/* action buttons */}
                 <div className="mt-6 flex flex-col gap-2.5 pt-5 border-t border-slate-100">
+                  <Button
+                    className="w-full rounded-[14px] bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[9px] tracking-wider h-11 shadow-sm"
+                    disabled={callingNextId === a._id}
+                    onClick={() => handleCallNext(a.hospitalId._id, a._id)}
+                  >
+                    {callingNextId === a._id ? "Calling Next..." : "Call Next"}
+                  </Button>
                   <div className="grid grid-cols-2 gap-2">
                     <Button className="w-full rounded-[14px] bg-purple-600 hover:bg-purple-700 text-white font-black uppercase text-[9px] tracking-wider h-11 shadow-sm flex items-center justify-center space-x-1" onClick={() => setPrescriptionModalAppt(a)}>
                       <FileText className="w-3.5 h-3.5 mr-1" />

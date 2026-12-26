@@ -4,11 +4,15 @@ const socket = require("../socket");
 const notification = require("../services/notification.service");
 const { User } = require("../models/user.model");
 const { Hospital } = require("../models/hospital.model");
+const { getNepalStartOfDay } = require("../utils/nepalDate");
 
 const getQueueStatus = async (req, res) => {
   try {
     const { hospitalId, doctorId, date } = req.query;
-    const queryDate = date ? new Date(date).setHours(0, 0, 0, 0) : new Date().setHours(0, 0, 0, 0);
+    const queryDate = getNepalStartOfDay(date);
+    if (!queryDate) {
+      return res.status(400).json({ message: "Invalid date" });
+    }
 
     const queue = await Queue.findOne({
       hospitalId,
@@ -28,8 +32,8 @@ const getQueueStatus = async (req, res) => {
       hospitalId,
       doctorId,
       date: {
-        $gte: new Date(queryDate),
-        $lt: new Date(queryDate + 24 * 60 * 60 * 1000),
+        $gte: queryDate,
+        $lt: new Date(queryDate.getTime() + 24 * 60 * 60 * 1000),
       },
       status: { $ne: AppointmentStatus.CANCELLED },
     })
@@ -107,54 +111,75 @@ const callNextPatient = async (req, res) => {
       return res.status(404).json({ message: "Queue not found or unauthorized" });
     }
 
-    if (queue.currentToken < queue.totalTokens) {
-      queue.currentToken += 1;
-      await queue.save();
+    if (queue.currentToken >= queue.totalTokens) {
+      return res.status(400).json({ message: "No more patients in the queue" });
+    }
 
-      if (queue.currentToken > 1) {
-        await Appointment.findOneAndUpdate(
-          { doctorId, date: queue.date, tokenNumber: queue.currentToken - 1 },
-          { status: AppointmentStatus.COMPLETED }
-        );
-      }
-
-      const nextAppointment = await Appointment.findOne({
+    let nextAppointment = null;
+    for (let token = queue.currentToken + 1; token <= queue.totalTokens; token++) {
+      const candidate = await Appointment.findOne({
+        hospitalId: queue.hospitalId,
         doctorId,
         date: queue.date,
-        tokenNumber: queue.currentToken,
+        tokenNumber: token,
+        status: { $nin: [AppointmentStatus.CANCELLED, AppointmentStatus.DECLINED] },
       }).populate("patientId", "email name phone");
 
-      const doctor = await User.findById(doctorId);
-      const hospital = await Hospital.findById(queue.hospitalId);
-
-      if (nextAppointment) {
-        const patient = nextAppointment.patientId;
-        await notification.NotificationService.notifyNextInQueue(patient.email, patient.phone || "", doctor?.name || "Doctor");
+      if (candidate) {
+        nextAppointment = candidate;
+        break;
       }
-
-      const io = socket.getIo();
-      const payload = {
-        queueId: queue._id,
-        hospitalId: queue.hospitalId,
-        doctorId: queue.doctorId,
-        currentToken: queue.currentToken,
-        totalTokens: queue.totalTokens,
-        doctorName: doctor?.name || "Doctor",
-        hospitalName: hospital?.name || "Hospital",
-        roomNumber: doctor?.roomNumber || "Consultation Room",
-        patientName: nextAppointment?.patientId?.name || `Token #${queue.currentToken}`,
-        timestamp: new Date().toISOString(),
-      };
-
-      // Broadcast to specific queue room and general hospital room
-      io.to(`queue_${queue.hospitalId}_${queue.doctorId}`).emit("queueUpdated", payload);
-      io.to(`queue_${queue.hospitalId}_${queue.doctorId}`).emit("tokenAnnounce", payload);
-      io.to(`hospital_${queue.hospitalId}`).emit("hospitalQueueUpdate", payload);
-
-      res.json({ message: "Next patient called", queue, nextAppointment, announcement: payload });
-    } else {
-      res.status(400).json({ message: "No more patients in the queue" });
     }
+
+    if (!nextAppointment) {
+      return res.status(400).json({ message: "No more patients in the queue" });
+    }
+
+    const previousToken = queue.currentToken;
+    queue.currentToken = nextAppointment.tokenNumber;
+    await queue.save();
+
+    if (previousToken > 0) {
+      await Appointment.findOneAndUpdate(
+        {
+          hospitalId: queue.hospitalId,
+          doctorId,
+          date: queue.date,
+          tokenNumber: previousToken,
+          status: AppointmentStatus.CONFIRMED,
+        },
+        { status: AppointmentStatus.COMPLETED }
+      );
+    }
+
+    const doctor = await User.findById(doctorId);
+    const hospital = await Hospital.findById(queue.hospitalId);
+
+    if (nextAppointment.patientId) {
+      const patient = nextAppointment.patientId;
+      await notification.NotificationService.notifyNextInQueue(patient.email, patient.phone || "", doctor?.name || "Doctor");
+    }
+
+    const io = socket.getIo();
+    const payload = {
+      queueId: queue._id,
+      hospitalId: queue.hospitalId,
+      doctorId: queue.doctorId,
+      currentToken: queue.currentToken,
+      totalTokens: queue.totalTokens,
+      doctorName: doctor?.name || "Doctor",
+      hospitalName: hospital?.name || "Hospital",
+      roomNumber: doctor?.roomNumber || "Consultation Room",
+      patientName: nextAppointment.patientId?.name || `Token #${queue.currentToken}`,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Broadcast to specific queue room and general hospital room
+    io.to(`queue_${queue.hospitalId}_${queue.doctorId}`).emit("queueUpdated", payload);
+    io.to(`queue_${queue.hospitalId}_${queue.doctorId}`).emit("tokenAnnounce", payload);
+    io.to(`hospital_${queue.hospitalId}`).emit("hospitalQueueUpdate", payload);
+
+    res.json({ message: "Next patient called", queue, nextAppointment, announcement: payload });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

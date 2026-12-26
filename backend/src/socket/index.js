@@ -49,6 +49,10 @@ const initSocket = async (server) => {
         new Promise((_, reject) => setTimeout(() => reject(new Error("Redis connection timeout")), 2000))
       ]);
 
+      if (redisFailed || !pubClient.isOpen || !subClient.isOpen) {
+        throw new Error("Redis clients are closed");
+      }
+
       io.adapter(redis_adapter.createAdapter(pubClient, subClient));
       console.log("Socket.io Redis adapter enabled");
     } catch (e) {
