@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Search, X, Lock } from "lucide-react";
+import { Sparkles, Search, X } from "lucide-react";
 import { getNepalToday, formatDoctorName } from "@/lib/utils";
 
 // Extract unique hospital ID strings linked to a doctor
@@ -283,21 +283,10 @@ export default function PatientBookingCard({
             <Label className="text-xs font-black uppercase tracking-wider text-slate-500">
               Medical Facility ({displayedHospitals.length})
             </Label>
-            {isHospitalLocked && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                <Lock className="w-2.5 h-2.5" /> Locked to Doctor
-              </span>
-            )}
           </div>
 
           {selectedHospital ? (
-            <div
-              className={`w-full min-h-12 px-4 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
-                isHospitalLocked
-                  ? "border-amber-200 bg-amber-50/50"
-                  : "border-[#1E3A8A]/30 bg-indigo-50/40"
-              }`}
-            >
+            <div className="w-full min-h-12 px-4 py-2.5 rounded-xl border border-[#1E3A8A]/30 bg-indigo-50/40 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-black text-xs text-[#0F172A] truncate">
                   {selectedHospital.name}
@@ -308,7 +297,7 @@ export default function PatientBookingCard({
                   </div>
                 )}
               </div>
-              {!isHospitalLocked ? (
+              {!isHospitalLocked && (
                 <button
                   type="button"
                   onClick={handleClearHospital}
@@ -317,8 +306,6 @@ export default function PatientBookingCard({
                 >
                   <X className="w-4 h-4" />
                 </button>
-              ) : (
-                <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               )}
             </div>
           ) : (
