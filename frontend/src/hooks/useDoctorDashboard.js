@@ -42,6 +42,7 @@ export function useDoctorDashboard() {
   const [noteText, setNoteText] = useState("");
   const [declineReason, setDeclineReason] = useState("");
   const [showDeclineInput, setShowDeclineInput] = useState(null);
+  const [appointmentTimeMap, setAppointmentTimeMap] = useState({});
   const [selectedHistoryIds, setSelectedHistoryIds] = useState([]);
   const [newFeeRequest, setNewFeeRequest] = useState("");
 
@@ -281,16 +282,31 @@ export function useDoctorDashboard() {
   }, [socketRef.current]);
 
   // doctor actions
-  const acceptAppointment = async (appointmentId) => {
+  const acceptAppointment = async (appointmentId, appointmentTime) => {
+    const timeVal = (appointmentTime ?? appointmentTimeMap[appointmentId] ?? "").trim();
+    if (!timeVal) {
+      setError("Please select an appointment time before accepting.");
+      return;
+    }
     setError("");
     setInfo("");
     setLoading(true);
     try {
-      await authFetch("/api/appointments/accept", {
+      const res = await authFetch("/api/appointments/accept", {
         method: "POST",
-        body: JSON.stringify({ appointmentId }),
+        body: JSON.stringify({ appointmentId, appointmentTime: timeVal }),
       });
-      setInfo("Appointment accepted! You can now chat with the patient.");
+      const assignedToken = res?.appointment?.tokenNumber;
+      setInfo(
+        assignedToken
+          ? `Appointment accepted! Token #${assignedToken} assigned for ${timeVal}.`
+          : "Appointment accepted! You can now chat with the patient."
+      );
+      setAppointmentTimeMap((prev) => {
+        const next = { ...prev };
+        delete next[appointmentId];
+        return next;
+      });
       await loadAppointments();
     } catch (e) {
       setError(e?.message || "Failed to accept");
@@ -620,6 +636,8 @@ export function useDoctorDashboard() {
     setDeclineReason,
     showDeclineInput,
     setShowDeclineInput,
+    appointmentTimeMap,
+    setAppointmentTimeMap,
     selectedHistoryIds,
     newFeeRequest,
     setNewFeeRequest,

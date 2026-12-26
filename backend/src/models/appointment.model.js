@@ -35,6 +35,7 @@ const appointmentSchema = new mongoose.Schema(
     cancellationReason: { type: String },
     forfeited: { type: Boolean, default: false },
     tokenNumber: { type: Number },
+    appointmentTime: { type: String },
     hospitalLocked: { type: Boolean, default: false },
     doctorNotes: { type: String },
     cancelReason: { type: String },

@@ -14,6 +14,8 @@ export default function PendingRequestsTab({ dash }) {
     hospitals,
     showDeclineInput,
     setShowDeclineInput,
+    appointmentTimeMap,
+    setAppointmentTimeMap,
     declineReason,
     setDeclineReason,
     changeHospital,
@@ -106,6 +108,26 @@ export default function PendingRequestsTab({ dash }) {
                       </div>
                     </div>
 
+                    {showDeclineInput !== a._id && (
+                      <div className="p-5 rounded-[20px] bg-indigo-50/50 border border-indigo-100 col-span-2 space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-[#1E3A8A] tracking-widest block">
+                          Assign Appointment Time (Required to Issue Token 1–8)
+                        </Label>
+                        <Input
+                          type="time"
+                          value={appointmentTimeMap[a._id] || ""}
+                          onChange={(e) =>
+                            setAppointmentTimeMap((prev) => ({
+                              ...prev,
+                              [a._id]: e.target.value,
+                            }))
+                          }
+                          className="rounded-[14px] h-12 bg-white border-indigo-200 font-bold text-sm text-[#0F172A] max-w-xs"
+                          required
+                        />
+                      </div>
+                    )}
+
                     {showDeclineInput === a._id && (
                       <div className="col-span-2 space-y-3 pt-2">
                         <Label className="text-[10px] font-black uppercase text-rose-500 tracking-widest">
@@ -161,7 +183,7 @@ export default function PendingRequestsTab({ dash }) {
                         </Button>
                         <Button
                           className="w-full rounded-[18px] bg-[#1E3A8A] hover:bg-[#2563EB] font-black uppercase text-[10px] tracking-widest py-8 text-white shadow-xl"
-                          onClick={() => acceptAppointment(a._id)}
+                          onClick={() => acceptAppointment(a._id, appointmentTimeMap[a._id])}
                         >
                           Authorize Encounter
                         </Button>

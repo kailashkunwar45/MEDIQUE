@@ -39,33 +39,18 @@ const bookAppointment = async (req, res) => {
     if (bookingCount >= 8) {
       return res.status(400).json({ message: "Doctor has reached maximum booking limit (8) for this day" });
     }
-    const queue = await Queue.findOneAndUpdate(
-      {
-        doctorId,
-        hospitalId,
-        date: appointmentDate
-      },
-      {
-        $inc: { totalTokens: 1 },
-        $setOnInsert: { currentToken: 0, isActive: true }
-      },
-      {
-        returnDocument: "after",
-        upsert: true
-      }
-    );
     const appointment = await Appointment.create({
       patientId,
       doctorId,
       hospitalId,
       date: new Date(appointmentDate),
-      tokenNumber: queue.totalTokens,
+      tokenNumber: null,
       status: AppointmentStatus.PENDING,
       paymentMethod: paymentMethod === "online" ? "online" : "pay_later",
       paymentStatus: "unpaid",
       hospitalLocked: false
     });
-    res.status(201).json({ appointment, queue });
+    res.status(201).json({ appointment });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -128,20 +113,50 @@ const cancelAppointment = async (req, res) => {
 const acceptAppointment = async (req, res) => {
   try {
     const doctorId = req.user?._id;
-    const { appointmentId } = req.body;
+    const { appointmentId, appointmentTime } = req.body;
     if (!appointmentId || !mongoose.Types.ObjectId.isValid(String(appointmentId))) {
       return res.status(400).json({ message: "Valid appointmentId is required" });
+    }
+    if (!appointmentTime || typeof appointmentTime !== "string" || !appointmentTime.trim()) {
+      return res.status(400).json({ message: "Please provide an appointment time when accepting." });
     }
     const appointment = await Appointment.findOne({ _id: appointmentId, doctorId });
     if (!appointment) return res.status(404).json({ message: "Appointment not found or unauthorized" });
     if (appointment.status === AppointmentStatus.CANCELLED) {
       return res.status(400).json({ message: "Cancelled appointment cannot be accepted" });
     }
+    if (appointment.status === AppointmentStatus.CONFIRMED) {
+      return res.status(400).json({ message: "Appointment is already accepted" });
+    }
+    const queueDate = getNepalStartOfDay(appointment.date);
+    if (!queueDate) {
+      return res.status(400).json({ message: "Invalid appointment date" });
+    }
+    await Queue.updateOne(
+      { doctorId, hospitalId: appointment.hospitalId, date: queueDate },
+      { $setOnInsert: { currentToken: 0, totalTokens: 0, isActive: true } },
+      { upsert: true }
+    );
+    const queue = await Queue.findOneAndUpdate(
+      {
+        doctorId,
+        hospitalId: appointment.hospitalId,
+        date: queueDate,
+        totalTokens: { $lt: 8 }
+      },
+      { $inc: { totalTokens: 1 } },
+      { returnDocument: "after" }
+    );
+    if (!queue) {
+      return res.status(400).json({ message: "Daily token limit (8) reached for this date." });
+    }
     appointment.status = AppointmentStatus.CONFIRMED;
     appointment.acceptedAt = /* @__PURE__ */ new Date();
     appointment.hospitalLocked = true;
+    appointment.tokenNumber = queue.totalTokens;
+    appointment.appointmentTime = appointmentTime.trim();
     await appointment.save();
-    res.json({ message: "Appointment accepted", appointment });
+    res.json({ message: "Appointment accepted", appointment, queue });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

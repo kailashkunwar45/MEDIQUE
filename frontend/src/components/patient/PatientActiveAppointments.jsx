@@ -68,14 +68,14 @@ export default function PatientActiveAppointments({
               </div>
             </div>
 
-            {/* details grid: token number, date, live queue */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+            {/* details grid: token number, date, time, live queue */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
               <div>
                 <span className="text-[9px] font-black uppercase text-slate-400 block tracking-wider">
                   Token Number
                 </span>
                 <span className="text-sm font-black text-[#0F172A]">
-                  #{a.tokenNumber || "N/A"}
+                  {a.status === "confirmed" && a.tokenNumber ? `#${a.tokenNumber}` : "Pending Approval"}
                 </span>
               </div>
               <div>
@@ -88,10 +88,18 @@ export default function PatientActiveAppointments({
               </div>
               <div>
                 <span className="text-[9px] font-black uppercase text-slate-400 block tracking-wider">
+                  Appointment Time
+                </span>
+                <span className="text-xs font-bold text-[#1E3A8A]">
+                  {a.status === "confirmed" && a.appointmentTime ? a.appointmentTime : "Awaiting Doctor"}
+                </span>
+              </div>
+              <div>
+                <span className="text-[9px] font-black uppercase text-slate-400 block tracking-wider">
                   Now Serving
                 </span>
                 <span className="text-sm font-black text-emerald-600">
-                  #{queueInfo?.currentToken || "—"}
+                  {a.status === "confirmed" && queueInfo?.currentToken ? `#${queueInfo.currentToken}` : "—"}
                 </span>
               </div>
               <div>
@@ -99,7 +107,7 @@ export default function PatientActiveAppointments({
                   Waiting Queue
                 </span>
                 <span className="text-xs font-bold text-[#0F172A]">
-                  {queueInfo?.totalTokens ? `${queueInfo.totalTokens} Patients` : "Standby"}
+                  {a.status === "confirmed" && queueInfo?.totalTokens ? `${queueInfo.totalTokens} / 8` : "Standby"}
                 </span>
               </div>
             </div>

@@ -76,8 +76,16 @@ export default function ActiveEncountersTab({ dash }) {
 
                   <div className="space-y-5">
                     <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sequence ID</span>
-                      <span className="text-[11px] font-black text-[#0F172A] uppercase">#{a.tokenNumber || "AUTH-N/A"}</span>
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Token Number</span>
+                      <span className="text-[11px] font-black text-[#0F172A] uppercase">
+                        {a.tokenNumber ? `#${a.tokenNumber}` : "—"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Assigned Time</span>
+                      <span className="text-[11px] font-black text-[#1E3A8A] uppercase">
+                        {a.appointmentTime || "—"}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center pb-3 border-b border-slate-100">
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Now Serving</span>
