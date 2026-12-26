@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "@/hooks/useRouter";
+import { authFetch } from "@/lib/authFetch";
 
 // helper to get session from storage
 function getSession() {
@@ -34,23 +35,10 @@ export function useSuperAdminDashboard() {
     window.location.href = "/login";
   };
 
-  // authenticated fetch helper
-  const authFetch = async (path, init = {}) => {
-    const s = getSession();
-    const res = await fetch(path, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${s?.accessToken}`,
-        ...(init?.headers || {}),
-      },
-    });
-    return res.json();
-  };
-
   // load all data from backend
   const loadData = async () => {
     setLoading(true);
+    setError("");
     try {
       const [statsData, pHospitals, aHospitals, pDoctors, aDoctors, fRequests] = await Promise.all([
         authFetch("/api/super-admin/stats"),
@@ -60,14 +48,14 @@ export function useSuperAdminDashboard() {
         authFetch("/api/super-admin/doctors/approved"),
         authFetch("/api/super-admin/doctors/fees/pending"),
       ]);
-      setStats(statsData);
-      setPendingHospitals(pHospitals || []);
-      setApprovedHospitals(aHospitals || []);
-      setPendingDoctors(pDoctors || []);
-      setApprovedDoctors(aDoctors || []);
-      setFeeRequests(fRequests || []);
+      setStats(statsData && typeof statsData === "object" ? statsData : null);
+      setPendingHospitals(Array.isArray(pHospitals) ? pHospitals : []);
+      setApprovedHospitals(Array.isArray(aHospitals) ? aHospitals : []);
+      setPendingDoctors(Array.isArray(pDoctors) ? pDoctors : []);
+      setApprovedDoctors(Array.isArray(aDoctors) ? aDoctors : []);
+      setFeeRequests(Array.isArray(fRequests) ? fRequests : []);
     } catch (e) {
-      setError("Failed to sync global data");
+      setError(e?.message || "Failed to sync global data");
     } finally {
       setLoading(false);
     }
@@ -96,7 +84,7 @@ export function useSuperAdminDashboard() {
   const handleRemoveHospital = async (hospitalId) => {
     if (!confirm("Are you sure you want to PERMANENTLY remove this hospital?")) return;
     try {
-      await authFetch(`/api/super-admin/hospitals/detail?id=${hospitalId}`, { method: "DELETE" });
+      await authFetch(`/api/super-admin/hospitals/${hospitalId}`, { method: "DELETE" });
       loadData();
     } catch (e) {
       setError("Remove hospital failed");
@@ -135,7 +123,7 @@ export function useSuperAdminDashboard() {
   const handleRemoveDoctor = async (doctorId) => {
     if (!confirm("Are you sure you want to PERMANENTLY remove this doctor?")) return;
     try {
-      await authFetch(`/api/super-admin/doctors?id=${doctorId}`, { method: "DELETE" });
+      await authFetch(`/api/super-admin/doctors/${doctorId}`, { method: "DELETE" });
       loadData();
     } catch (e) {
       setError("Remove doctor failed");
