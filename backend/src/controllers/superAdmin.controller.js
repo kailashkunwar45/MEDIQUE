@@ -175,7 +175,7 @@ const getPendingFeeUpdates = async (req, res) => {
   try {
     const doctors = await User.find({
       role: UserRole.DOCTOR,
-      pendingFeeUpdate: { $exists: true }
+      "pendingFeeUpdate.status": "pending"
     }).select("name email specialization appointmentFee pendingFeeUpdate").lean();
     res.json(doctors);
   } catch (error) {

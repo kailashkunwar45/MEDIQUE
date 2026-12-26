@@ -163,7 +163,7 @@ export function useSuperAdminDashboard() {
       setRejectReason("");
       loadData();
     } catch (e) {
-      setError("Fee action failed");
+      setError(e?.message || "Fee action failed");
     }
   };
 
