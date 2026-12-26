@@ -64,14 +64,6 @@ export function usePatientDashboard() {
   const handleSpecializationChange = (e) => {
     const spec = e.target.value;
     setSelectedSpecialization(spec);
-    const newFiltered = spec
-      ? doctors.filter((d) => (d.specialization || "").toLowerCase() === spec.toLowerCase())
-      : doctors;
-    if (newFiltered.length > 0) {
-      setSelectedDoctorId(newFiltered[0]._id);
-    } else {
-      setSelectedDoctorId("");
-    }
   };
 
   // load patient prescriptions
@@ -127,8 +119,6 @@ export function usePatientDashboard() {
       const doctorList = Array.isArray(docData) ? docData : docData?.doctors || [];
       setHospitals(hospitalList);
       setDoctors(doctorList);
-      if (hospitalList.length) setSelectedHospitalId(hospitalList[0]._id);
-      if (doctorList.length) setSelectedDoctorId(doctorList[0]._id);
     } catch (e) {
       setError(e?.message || "Could not load booking options");
     }
