@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, Search, X } from "lucide-react";
-import { getNepalToday, formatDoctorName } from "@/lib/utils";
+import { getNepalToday, getNepalMaxBookingDate, formatDoctorName } from "@/lib/utils";
 
 // Extract unique hospital ID strings linked to a doctor
 function getDoctorHospitalIds(doctor) {
@@ -457,6 +457,7 @@ export default function PatientBookingCard({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             min={getNepalToday()}
+            max={getNepalMaxBookingDate(2)}
             className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold text-xs"
           />
         </div>

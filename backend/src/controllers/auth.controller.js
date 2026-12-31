@@ -36,13 +36,74 @@ const ensureHospitalId = async (role, rawHospitalId) => {
   return hosp._id;
 };
 
+const BLOCKED_NAME_PATTERNS = /^(asdf|qwer|zxcv|hjkl|test|user|admin|abcd|xyz|demo|name|fake|none|null|temp|random)\b/i;
+
+const validateFullName = (name) => {
+  if (!name || typeof name !== "string") {
+    return "Full name is required.";
+  }
+  const trimmed = name.trim().replace(/\s+/g, " ");
+  if (trimmed.length < 3 || trimmed.length > 60) {
+    return "Full name must be between 3 and 60 characters.";
+  }
+  if (!/^[A-Za-z][A-Za-z\s.'-]*$/.test(trimmed)) {
+    return "Full name can only contain letters, spaces, dots, hyphens, and apostrophes.";
+  }
+  if (/(.)\1{2,}/i.test(trimmed)) {
+    return "Please enter a valid real name (avoid repeated characters).";
+  }
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const letterCount = trimmed.replace(/[^A-Za-z]/g, "").length;
+  const uniqueLetters = new Set(trimmed.replace(/[^A-Za-z]/g, "").toLowerCase()).size;
+  if (letterCount < 3 || uniqueLetters < 3) {
+    return "Please enter a valid real name.";
+  }
+  if (words.some((w) => BLOCKED_NAME_PATTERNS.test(w))) {
+    return "Please enter your real name instead of a random or placeholder name.";
+  }
+  if (words.some((w) => w.replace(/[^A-Za-z]/g, "").length >= 4 && !/[aeiouy]/i.test(w))) {
+    return "Please enter a valid real name.";
+  }
+  return null;
+};
+
+const validateStrongPassword = (password) => {
+  if (!password || typeof password !== "string") {
+    return "Password is required.";
+  }
+  if (password.length < 8) {
+    return "Password must be at least 8 characters long.";
+  }
+  if (!/[A-Z]/.test(password)) {
+    return "Password must include at least one uppercase letter.";
+  }
+  if (!/[a-z]/.test(password)) {
+    return "Password must include at least one lowercase letter.";
+  }
+  if (!/[0-9]/.test(password)) {
+    return "Password must include at least one number.";
+  }
+  if (!/[^A-Za-z0-9\s]/.test(password)) {
+    return "Password must include at least one special character (e.g. @, #, !, $).";
+  }
+  return null;
+};
+
 const register = async (req, res) => {
   try {
     let { name, email, password, role: rawRole, hospitalId: rawHospitalId, phone } = req.body;
-    if (typeof name === "string") name = name.trim();
+    if (typeof name === "string") name = name.trim().replace(/\s+/g, " ");
     if (typeof email === "string") email = email.trim();
     if (typeof password === "string") password = password.trim();
     if (typeof phone === "string") phone = phone.trim();
+    const nameError = validateFullName(name);
+    if (nameError) {
+      return res.status(400).json({ message: nameError });
+    }
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      return res.status(400).json({ message: passwordError });
+    }
     const role = normalizeRole(rawRole);
     const hospitalId = await ensureHospitalId(role, rawHospitalId);
     const userExists = await User.findOne({ email });

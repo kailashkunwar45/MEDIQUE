@@ -11,6 +11,7 @@ import ApprovedHospitalsTab from "@/components/superadmin/ApprovedHospitalsTab";
 import PendingDoctorsTab from "@/components/superadmin/PendingDoctorsTab";
 import ApprovedDoctorsTab from "@/components/superadmin/ApprovedDoctorsTab";
 import FeeRequestsTab from "@/components/superadmin/FeeRequestsTab";
+import AppointmentsTab from "@/components/superadmin/AppointmentsTab";
 
 // main super admin dashboard control terminal
 export default function SuperAdminDashboard() {
@@ -92,6 +93,12 @@ export default function SuperAdminDashboard() {
             >
               Fee Requests ({admin.feeRequests.length})
             </TabsTrigger>
+            <TabsTrigger
+              value="appointments"
+              className="rounded-xl text-xs font-bold uppercase px-6 py-2.5 data-[state=active]:bg-[#1E3A8A] data-[state=active]:text-white"
+            >
+              Appointments ({admin.appointments.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending-hospitals">
@@ -134,6 +141,17 @@ export default function SuperAdminDashboard() {
               rejectReason={admin.rejectReason}
               setRejectReason={admin.setRejectReason}
               handleFeeApproval={admin.handleFeeApproval}
+            />
+          </TabsContent>
+
+          <TabsContent value="appointments">
+            <AppointmentsTab
+              appointments={admin.appointments}
+              cancellingApptId={admin.cancellingApptId}
+              setCancellingApptId={admin.setCancellingApptId}
+              cancelApptReason={admin.cancelApptReason}
+              setCancelApptReason={admin.setCancelApptReason}
+              handleCancelAppointment={admin.handleCancelAppointment}
             />
           </TabsContent>
         </Tabs>

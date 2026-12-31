@@ -16,6 +16,22 @@ function getNepalStartOfDay(input) {
   return new Date(`${year}-${month}-${day}T00:00:00+05:45`);
 }
 
+function getNepalMaxBookingDate(months = 2) {
+  const today = getNepalStartOfDay();
+  const nepal = new Date(today.getTime() + NEPAL_OFFSET_MS);
+  const year = nepal.getUTCFullYear();
+  const month = nepal.getUTCMonth();
+  const day = nepal.getUTCDate();
+  const target = new Date(Date.UTC(year, month + months, 1));
+  const maxDayInTarget = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(day, maxDayInTarget);
+  const ty = target.getUTCFullYear();
+  const tm = String(target.getUTCMonth() + 1).padStart(2, "0");
+  const td = String(clampedDay).padStart(2, "0");
+  return new Date(`${ty}-${tm}-${td}T00:00:00+05:45`);
+}
+
 module.exports = {
   getNepalStartOfDay,
+  getNepalMaxBookingDate,
 };

@@ -1,6 +1,6 @@
 const { Appointment, AppointmentStatus } = require("../models/appointment.model");
 const { Queue } = require("../models/queue.model");
-const { getNepalStartOfDay } = require("../utils/nepalDate");
+const { getNepalStartOfDay, getNepalMaxBookingDate } = require("../utils/nepalDate");
 const mongoose = require("mongoose");
 const bookAppointment = async (req, res) => {
   try {
@@ -15,6 +15,14 @@ const bookAppointment = async (req, res) => {
     const appointmentDate = getNepalStartOfDay(date);
     if (!appointmentDate) {
       return res.status(400).json({ message: "Invalid appointment date" });
+    }
+    const todayStart = getNepalStartOfDay();
+    const maxBookingDate = getNepalMaxBookingDate(2);
+    if (appointmentDate < todayStart) {
+      return res.status(400).json({ message: "Appointment date cannot be in the past." });
+    }
+    if (appointmentDate > maxBookingDate) {
+      return res.status(400).json({ message: "Appointments can only be booked within the next 2 months." });
     }
     const existingPatientBooking = await Appointment.findOne({
       patientId,

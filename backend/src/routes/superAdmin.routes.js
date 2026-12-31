@@ -15,6 +15,7 @@ router.get("/doctors/approved", superAdmin.getApprovedDoctorsGlobal);
 router.post("/doctors/approve", superAdmin.approveDoctorGlobal);
 router.delete("/doctors/:doctorId", superAdmin.removeDoctor);
 router.post("/doctors/ban", superAdmin.banUser);
+router.get("/appointments", superAdmin.getAllAppointmentsGlobal);
 router.post("/appointments/cancel", superAdmin.cancelAppointmentGlobal);
 router.get("/doctors/fees/pending", superAdmin.getPendingFeeUpdates);
 router.post("/doctors/fees/approve", superAdmin.approveFeeUpdate);

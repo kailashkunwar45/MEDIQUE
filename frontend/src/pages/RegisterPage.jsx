@@ -5,6 +5,45 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { useRouter } from "@/hooks/useRouter";
+const BLOCKED_NAME_PATTERNS = /^(asdf|qwer|zxcv|hjkl|test|user|admin|abcd|xyz|demo|name|fake|none|null|temp|random)\b/i;
+
+function validateFullName(name) {
+    const trimmed = (name || "").trim().replace(/\s+/g, " ");
+    if (trimmed.length < 3 || trimmed.length > 60) {
+        return "Full name must be between 3 and 60 characters.";
+    }
+    if (!/^[A-Za-z][A-Za-z\s.'-]*$/.test(trimmed)) {
+        return "Full name can only contain letters, spaces, dots, hyphens, and apostrophes.";
+    }
+    if (/(.)\1{2,}/i.test(trimmed)) {
+        return "Please enter a valid real name (avoid repeated characters).";
+    }
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    const letterCount = trimmed.replace(/[^A-Za-z]/g, "").length;
+    const uniqueLetters = new Set(trimmed.replace(/[^A-Za-z]/g, "").toLowerCase()).size;
+    if (letterCount < 3 || uniqueLetters < 3) {
+        return "Please enter a valid real name.";
+    }
+    if (words.some((w) => BLOCKED_NAME_PATTERNS.test(w))) {
+        return "Please enter your real name instead of a random or placeholder name.";
+    }
+    if (words.some((w) => w.replace(/[^A-Za-z]/g, "").length >= 4 && !/[aeiouy]/i.test(w))) {
+        return "Please enter a valid real name.";
+    }
+    return null;
+}
+
+function getPasswordChecks(password) {
+    const p = password || "";
+    return {
+        length: p.length >= 8,
+        upper: /[A-Z]/.test(p),
+        lower: /[a-z]/.test(p),
+        number: /[0-9]/.test(p),
+        special: /[^A-Za-z0-9\s]/.test(p),
+    };
+}
+
 export default function RegisterPage() {
     const [formData, setFormData] = useState({
         name: "",
@@ -16,15 +55,28 @@ export default function RegisterPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const router = useRouter();
+    const passwordChecks = getPasswordChecks(formData.password);
     const handleRegister = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setError("");
+        const nameError = validateFullName(formData.name);
+        if (nameError) {
+            setError(nameError);
+            return;
+        }
+        if (!passwordChecks.length || !passwordChecks.upper || !passwordChecks.lower || !passwordChecks.number || !passwordChecks.special) {
+            setError("Password must be 8+ characters and include uppercase, lowercase, number, and special character.");
+            return;
+        }
+        setLoading(true);
         try {
             const response = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({
+                    ...formData,
+                    name: formData.name.trim().replace(/\s+/g, " "),
+                }),
             });
             const data = await response.json();
             if (response.ok) {
@@ -105,7 +157,24 @@ export default function RegisterPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" className="rounded-xl bg-muted/30" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} required/>
+              <Input id="password" type="password" placeholder="e.g. Secure@123" className="rounded-xl bg-muted/30" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} required/>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-1 text-[11px]">
+                <span className={passwordChecks.length ? "text-emerald-400" : "text-muted-foreground"}>
+                  {passwordChecks.length ? "✓" : "•"} 8+ characters
+                </span>
+                <span className={passwordChecks.upper ? "text-emerald-400" : "text-muted-foreground"}>
+                  {passwordChecks.upper ? "✓" : "•"} Uppercase (A-Z)
+                </span>
+                <span className={passwordChecks.lower ? "text-emerald-400" : "text-muted-foreground"}>
+                  {passwordChecks.lower ? "✓" : "•"} Lowercase (a-z)
+                </span>
+                <span className={passwordChecks.number ? "text-emerald-400" : "text-muted-foreground"}>
+                  {passwordChecks.number ? "✓" : "•"} Number (0-9)
+                </span>
+                <span className={`col-span-2 ${passwordChecks.special ? "text-emerald-400" : "text-muted-foreground"}`}>
+                  {passwordChecks.special ? "✓" : "•"} Special character (@, #, !, $, etc.)
+                </span>
+              </div>
             </div>
 
             {(formData.role === "DOCTOR" || formData.role === "HOSPITAL_ADMIN") && (<div className="space-y-2">

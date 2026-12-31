@@ -23,6 +23,9 @@ export function useSuperAdminDashboard() {
   const [pendingDoctors, setPendingDoctors] = useState([]);
   const [approvedDoctors, setApprovedDoctors] = useState([]);
   const [feeRequests, setFeeRequests] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [cancellingApptId, setCancellingApptId] = useState(null);
+  const [cancelApptReason, setCancelApptReason] = useState("");
   const [viewingDoctor, setViewingDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,13 +43,14 @@ export function useSuperAdminDashboard() {
     setLoading(true);
     setError("");
     try {
-      const [statsData, pHospitals, aHospitals, pDoctors, aDoctors, fRequests] = await Promise.all([
+      const [statsData, pHospitals, aHospitals, pDoctors, aDoctors, fRequests, allAppointments] = await Promise.all([
         authFetch("/api/super-admin/stats"),
         authFetch("/api/super-admin/hospitals/pending"),
         authFetch("/api/super-admin/hospitals/approved"),
         authFetch("/api/super-admin/doctors/pending"),
         authFetch("/api/super-admin/doctors/approved"),
         authFetch("/api/super-admin/doctors/fees/pending"),
+        authFetch("/api/super-admin/appointments"),
       ]);
       setStats(statsData && typeof statsData === "object" ? statsData : null);
       setPendingHospitals(Array.isArray(pHospitals) ? pHospitals : []);
@@ -54,6 +58,7 @@ export function useSuperAdminDashboard() {
       setPendingDoctors(Array.isArray(pDoctors) ? pDoctors : []);
       setApprovedDoctors(Array.isArray(aDoctors) ? aDoctors : []);
       setFeeRequests(Array.isArray(fRequests) ? fRequests : []);
+      setAppointments(Array.isArray(allAppointments) ? allAppointments : []);
     } catch (e) {
       setError(e?.message || "Failed to sync global data");
     } finally {
@@ -167,6 +172,24 @@ export function useSuperAdminDashboard() {
     }
   };
 
+  // cancel pending or accepted appointment globally
+  const handleCancelAppointment = async (appointmentId, reason) => {
+    setError("");
+    setInfo("");
+    try {
+      await authFetch("/api/super-admin/appointments/cancel", {
+        method: "POST",
+        body: JSON.stringify({ appointmentId, reason }),
+      });
+      setInfo("Appointment cancelled successfully.");
+      setCancellingApptId(null);
+      setCancelApptReason("");
+      loadData();
+    } catch (e) {
+      setError(e?.message || "Failed to cancel appointment");
+    }
+  };
+
   return {
     session,
     stats,
@@ -175,6 +198,11 @@ export function useSuperAdminDashboard() {
     pendingDoctors,
     approvedDoctors,
     feeRequests,
+    appointments,
+    cancellingApptId,
+    setCancellingApptId,
+    cancelApptReason,
+    setCancelApptReason,
     viewingDoctor,
     setViewingDoctor,
     loading,
@@ -192,5 +220,6 @@ export function useSuperAdminDashboard() {
     handleRemoveDoctor,
     handleBanDoctor,
     handleFeeApproval,
+    handleCancelAppointment,
   };
 }

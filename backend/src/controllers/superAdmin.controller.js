@@ -133,15 +133,34 @@ const banHospital = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+const getAllAppointmentsGlobal = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({})
+      .populate("patientId", "name email phone")
+      .populate("doctorId", "name email specialization")
+      .populate("hospitalId", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json(appointments);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 const cancelAppointmentGlobal = async (req, res) => {
   try {
     const { appointmentId, reason } = req.body;
     const appointment = await Appointment.findById(appointmentId);
     if (!appointment) return res.status(404).json({ message: "Appointment not found" });
+    if (![AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED].includes(appointment.status)) {
+      return res.status(400).json({ message: "Only pending or accepted appointments can be cancelled." });
+    }
+    const cancelText = (typeof reason === "string" && reason.trim()) ? reason.trim() : "Cancelled by System Administrator";
     appointment.status = AppointmentStatus.CANCELLED;
-    appointment.cancelReason = reason || "Cancelled by System Administrator";
+    appointment.cancelledAt = new Date();
+    appointment.cancellationReason = cancelText;
+    appointment.cancelReason = cancelText;
     await appointment.save();
-    res.json({ message: "Appointment cancelled globally" });
+    res.json({ message: "Appointment cancelled globally", appointment });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -245,6 +264,7 @@ module.exports = {
   banUser: banUser,
   bulkUpdateFees: bulkUpdateFees,
   cancelAppointmentGlobal: cancelAppointmentGlobal,
+  getAllAppointmentsGlobal: getAllAppointmentsGlobal,
   getApprovedDoctorsGlobal: getApprovedDoctorsGlobal,
   getApprovedHospitals: getApprovedHospitals,
   getGlobalStats: getGlobalStats,
